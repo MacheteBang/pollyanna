@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installed Icon Set</title>
+<!--
+  PROTOTYPE, throwaway (wayfinder ticket #111, "The installed icon set", on map #107).
+  Four variants of Pollyanna's installed icon, switchable with ?variant=A..D or the bar at the
+  bottom (or the arrow keys), each checked against real home-screen masks: iOS, Android adaptive
+  shapes, Android with no maskable icon, Android themed (monochrome), the splash screen,
+  desktop, the shortcut menu, and a size ladder from 16px up. Open the file in a browser.
+  Bow adapted from the "Ribbon" emoji in Microsoft Fluent Emoji (Flat), MIT. See THIRD-PARTY-NOTICES.md.
+-->
+<style>
+  :root {
+    --white:#FFFFFF; --ink:#1E1A16; --soft:#5B5650; --blue:#3F6E8C; --pale:#DCE7EE; --red:#9E2019;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--white); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; padding-bottom: 96px; }
+  header, section { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+  h1 { font-size: 29px; line-height: 1.1; font-weight: 800; letter-spacing: -.02em; margin: 32px 0 8px; }
+  h2 { font-size: 18px; font-weight: 800; margin: 32px 0 4px; }
+  p { margin: 0 0 12px; max-width: 70ch; }
+  .small { font-size: 14px; color: var(--soft); }
+  .row { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-end; margin-top: 12px; }
+  .cell { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 14px; color: var(--soft); text-align: center; }
+  .cell svg { display: block; }
+  .phone { width: 300px; border-radius: 28px; padding: 28px 20px 40px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px 12px; }
+  .phone.light { background: linear-gradient(160deg, #F2E9DC, #CFDCE6); }
+  .phone.dark  { background: linear-gradient(160deg, #1B2330, #0B0D12); }
+  .phone.dark .app span { color: #F4F4F4; }
+  .app { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .app span { font-size: 11px; color: #222; }
+  .fake { width: 56px; height: 56px; }
+  .menu { width: 220px; background: #F3F3F3; border-radius: 16px; padding: 8px 0; }
+  .menu div { display: flex; align-items: center; gap: 12px; padding: 8px 14px; font-size: 14px; }
+  .menu.dark { background: #2A2C30; color: #EEE; }
+  .splash { width: 160px; height: 300px; border-radius: 18px; border: 2px solid var(--pale); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; font-weight: 600; }
+  .titlebar { width: 320px; border: 2px solid var(--pale); border-radius: 10px; overflow: hidden; }
+  .titlebar .bar { display: flex; align-items: center; gap: 8px; padding: 6px 10px; font-size: 13px; color: #fff; }
+  .titlebar .body { height: 60px; background: #fff; }
+  .dock { display: flex; gap: 10px; padding: 8px 12px; background: rgba(240,240,240,.85); border-radius: 18px; }
+  .note { border-left: 3px solid var(--blue); padding-left: 12px; }
+  table { border-collapse: collapse; font-size: 14px; margin-top: 8px; }
+  td, th { text-align: left; padding: 6px 16px 6px 0; border-bottom: 2px solid var(--pale); vertical-align: top; }
+  #switcher { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; align-items: center; gap: 4px;
+    background: #111; color: #fff; padding: 6px; border-radius: 999px; box-shadow: 0 4px 16px rgba(0,0,0,.35); font: 600 14px system-ui; z-index: 9; }
+  #switcher button { background: #333; color: #fff; border: 0; border-radius: 999px; width: 36px; height: 36px; font-size: 18px; cursor: pointer; }
+  #switcher span { padding: 0 12px; white-space: nowrap; }
+</style>
+</head>
+<body>
+<header>
+  <p class="small">PROTOTYPE, throwaway. Ticket: "The installed icon set" (#111).</p>
+  <h1 id="title"></h1>
+  <p id="pitch"></p>
+</header>
+
+<section>
+  <h2>On a home screen</h2>
+  <p class="small">Android (circle mask) on a light and a dark wallpaper, then iOS. The neighbors are blank stand-ins.</p>
+  <div class="row" id="phones"></div>
+
+  <h2>Android adaptive shapes (maskable icon)</h2>
+  <p class="small">The launcher picks the shape. Everything that matters has to sit inside the dashed safe circle (80% across), shown on the first one only.</p>
+  <div class="row" id="masks"></div>
+
+  <h2>Android with only an "any" icon</h2>
+  <p class="small">What Chrome does if no maskable icon ships: it shrinks the icon onto a white circle. This is why a maskable icon is needed.</p>
+  <div class="row" id="nomask"></div>
+
+  <h2>Android themed icons (monochrome)</h2>
+  <p class="small">The launcher keeps only the shape of the monochrome icon and colors it from the wallpaper, in light and dark. Left: a plain silhouette, where the knot merges into the loops. Right: the knot cut free by a gap.</p>
+  <div class="row" id="themed"></div>
+
+  <h2>iOS</h2>
+  <p class="small"><code>apple-touch-icon.png</code>, 180px, with the iOS corner. iOS 18 and later can also show it tinted or darkened; it makes its own version from this one image, so it's only a check, not something we ship.</p>
+  <div class="row" id="ios"></div>
+
+  <h2>Splash and desktop</h2>
+  <p class="small">Android draws the splash itself: <code>background_color</code> with the icon in the middle and the name below. Desktop Chrome and Edge put the icon in the window's title bar and the taskbar or dock.</p>
+  <div class="row" id="desktop"></div>
+
+  <h2>Shortcut menu (long-press)</h2>
+  <p class="small">If the manifest gets shortcuts (decided on "What goes in the web manifest"), each needs its own icon. Rough candidates: the bell for "What's new", the bow for an event.</p>
+  <div class="row" id="shortcuts"></div>
+
+  <h2>Size ladder</h2>
+  <p class="small">The bow without folds at 16 and 24 (the favicon rule, §12), with folds from 32 up. Does the cloth still read at 48 and 60?</p>
+  <div class="row" id="ladder"></div>
+
+  <h2>What would ship</h2>
+  <table>
+    <tr><th>File</th><th>Size</th><th>Purpose</th></tr>
+    <tr><td><code>favicon.svg</code></td><td>any</td><td>browser tab (exists, unchanged)</td></tr>
+    <tr><td><code>apple-touch-icon.png</code></td><td>180</td><td>iOS home screen (exists; redrawn if the variant changes it)</td></tr>
+    <tr><td><code>icon-192.png</code>, <code>icon-512.png</code></td><td>192, 512</td><td>manifest, <code>purpose: any</code> (desktop, splash)</td></tr>
+    <tr><td><code>icon-maskable-192.png</code>, <code>icon-maskable-512.png</code></td><td>192, 512</td><td>manifest, <code>purpose: maskable</code></td></tr>
+    <tr><td><code>icon-monochrome.svg</code> (or PNG 512)</td><td>any</td><td>manifest, <code>purpose: monochrome</code></td></tr>
+    <tr><td><code>shortcut-*.png</code></td><td>96</td><td>one per shortcut, if any</td></tr>
+  </table>
+  <p class="small">PNGs rendered from SVG sources kept in <code>docs/assets/</code> (as the touch icon is today), with no build step: the PNGs are committed.</p>
+</section>
+
+<div id="switcher" role="toolbar" aria-label="Prototype variant">
+  <button type="button" id="prev" aria-label="Previous variant">←</button>
+  <span id="label"></span>
+  <button type="button" id="next" aria-label="Next variant">→</button>
+</div>
+
+<script>
+const C = { white:'#FFFFFF', ink:'#1E1A16', soft:'#5B5650', blue:'#3F6E8C', pale:'#DCE7EE' };
+const RIBBON = 'M15.995 9.772L7.46 5.413C4.96 4.143 2 5.953 2 8.753V16.733C2 19.533 4.96 21.353 7.46 20.073L8.149 19.721L5.31 27.084C5.08 27.671 5.69 28.237 6.26 27.979L8.52 26.965C8.88 26.806 9.3 26.965 9.46 27.323L10.45 29.579C10.7 30.155 11.53 30.135 11.76 29.549L15.99 18.571L20.22 29.549C20.45 30.135 21.28 30.155 21.53 29.579L22.52 27.323C22.68 26.965 23.1 26.806 23.46 26.965L25.72 27.979C26.29 28.237 26.9 27.671 26.67 27.084L23.828 19.715L24.53 20.073C27.03 21.353 29.99 19.533 29.99 16.733V8.753C29.99 5.953 27.03 4.143 24.53 5.413Z';
+const FOLD = 'M12.18 17.667L7.45 20.083C5.09 21.293 2.3 19.723 2.02 17.173C2.3 14.623 5.08 13.053 7.45 14.263L12 16.586Z';
+const BELL = 'M12 3a6 6 0 0 0-6 6v3.6L4 16.5h16l-2-3.9V9a6 6 0 0 0-6-6z';
+const CLAPPER = 'M9.8 18.5a2.2 2.2 0 0 0 4.4 0z';
+
+// Each variant: the ground behind the bow, and how big the bow is (share of the 100-unit square).
+const VARIANTS = {
+  A: { name: 'Cloth', ground: 'cloth', anyScale: .83, maskScale: .60, edge: true, bow: 'blue',
+       pitch: 'The touch icon as it is today, everywhere: the bow with its white edge on gingham that fills the square, six checks across. The maskable version shrinks the bow into the safe circle; the cloth bleeds to every edge so any mask shape still shows cloth.' },
+  B: { name: 'Plain white', ground: 'white', anyScale: .80, maskScale: .62, edge: false, bow: 'blue',
+       pitch: 'No cloth: the bow alone on white, as the favicon is. Quietest, reads best small, but loses the one distinctive device (§12 calls the gingham not optional) and changes the existing touch icon.' },
+  C: { name: 'Panel on the cloth', ground: 'panel', anyScale: .62, maskScale: .46, edge: false, bow: 'blue',
+       pitch: 'The app\'s own composition: a white panel with the 10px-style corner sits on the gingham and holds the bow, so the bow never touches the cloth and needs no white edge. A ring of cloth shows around the panel; the bow is smaller.' },
+  D: { name: 'Ribbon blue', ground: 'blue', anyScale: .78, maskScale: .58, edge: false, bow: 'white',
+       pitch: 'A solid ribbon-blue square with the bow in white and an ink knot. Bold and simple at every size, no pattern to mush; but the cloth is gone and the bow is recolored, which §12 says is "kept as drawn".' },
+};
+const KEYS = Object.keys(VARIANTS);
+let current = new URLSearchParams(location.search).get('variant');
+if (!KEYS.includes(current)) current = 'A';
+
+let uid = 0;
+// One icon as SVG markup. kind: 'any' | 'mask' | 'mono'. shape: CSS-ish clip, drawn as an SVG clipPath.
+function icon(v, { size = 96, kind = 'any', shape = 'square', folds = size >= 32, guide = false, mono } = {}) {
+  const id = 'i' + (uid++);
+  const scale = kind === 'mask' || kind === 'mono' ? v.maskScale : v.anyScale;
+  const clip = shapePath(shape);
+  const checks = 6;                       // six checks across, as the touch icon
+  const cw = 100 / checks;
+  let ground = '';
+  if (kind === 'mono') {
+    ground = `<rect width="100" height="100" fill="${mono.bg}"/>`;
+  } else if (v.ground === 'cloth' || v.ground === 'panel') {
+    ground = `<pattern id="${id}c" width="${cw*2}" height="${cw*2}" patternUnits="userSpaceOnUse">
+        <rect width="${cw}" height="${cw*2}" fill="${C.blue}" fill-opacity=".5"/>
+        <rect width="${cw*2}" height="${cw}" fill="${C.blue}" fill-opacity=".5"/></pattern>
+      <rect width="100" height="100" fill="#fff"/><rect width="100" height="100" fill="url(#${id}c)"/>`;
+    if (v.ground === 'panel') {
+      const p = kind === 'mask' ? 22 : 12;      // panel inset
+      ground += `<rect x="${p}" y="${p}" width="${100-2*p}" height="${100-2*p}" rx="${(100-2*p)*.12}" fill="#fff"/>`;
+    }
+  } else if (v.ground === 'white') {
+    ground = `<rect width="100" height="100" fill="#fff"/>`;
+  } else {
+    ground = `<rect width="100" height="100" fill="${C.blue}"/>`;
+  }
+  // bow: path box is 2..30 x 5..30 in a 32 box; centre it
+  const w = 100 * scale, x = (100 - w) / 2, y = (100 - w) / 2 + w * .02;
+  let bow;
+  if (kind === 'mono') {
+    const fg = mono.fg;
+    bow = mono.gap
+      ? `<mask id="${id}m"><rect x="-5" y="-5" width="42" height="42" fill="#fff"/><rect x="11" y="5" width="10" height="15" rx="2.8" fill="#000"/></mask>
+         <use href="#ribbon" fill="${fg}" mask="url(#${id}m)"/><rect x="12.6" y="6.6" width="6.8" height="11.8" rx="1.8" fill="${fg}"/>`
+      : `<use href="#ribbon" fill="${fg}"/><rect x="12" y="6" width="8" height="13" rx="2.2" fill="${fg}"/>`;
+  } else {
+    const bowFill = v.bow === 'white' ? '#fff' : C.blue;
+    bow = (v.edge ? `<use href="#ribbon" fill="#fff" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/>` : '')
+      + `<use href="#ribbon" fill="${bowFill}"/>`
+      + (folds ? `<use href="#fold" fill="${C.ink}" fill-opacity="${v.bow==='white'?.2:.3}"/><use href="#fold" fill="${C.ink}" fill-opacity="${v.bow==='white'?.2:.3}" transform="translate(31.99 0) scale(-1 1)"/>` : '')
+      + `<rect x="12" y="6" width="8" height="13" rx="2.2" fill="${C.ink}"/>`;
+  }
+  const g = guide ? `<circle cx="50" cy="50" r="40" fill="none" stroke="#E0457B" stroke-width=".8" stroke-dasharray="2 1.5"/>` : '';
+  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" role="img" aria-label="${v.name} icon">
+    <defs><clipPath id="${id}k"><path d="${clip}"/></clipPath>${kind==='mono'?'':''}</defs>
+    <g clip-path="url(#${id}k)">${ground}
+      <svg x="${x}" y="${y}" width="${w}" height="${w}" viewBox="0 0 32 32" overflow="visible">${bow}</svg>
+    </g>${g}</svg>`;
+}
+function shapePath(s) {
+  switch (s) {
+    case 'circle': return 'M50 0a50 50 0 1 1 0 100a50 50 0 1 1 0-100z';
+    case 'ios': return rr(22.37);
+    case 'rounded': return rr(16);
+    case 'squircle': return 'M50 0C90 0 100 10 100 50S90 100 50 100 0 90 0 50 10 0 50 0z';
+    case 'teardrop': return 'M50 0H100V50A50 50 0 0 1 50 100A50 50 0 0 1 0 50A50 50 0 0 1 50 0z';
+    case 'desk': return rr(8);
+    default: return 'M0 0H100V100H0z';
+  }
+}
+function rr(r) { return `M${r} 0H${100-r}A${r} ${r} 0 0 1 100 ${r}V${100-r}A${r} ${r} 0 0 1 ${100-r} 100H${r}A${r} ${r} 0 0 1 0 ${100-r}V${r}A${r} ${r} 0 0 1 ${r} 0z`; }
+function fake(color, shape) { return `<svg class="fake" viewBox="0 0 100 100"><path d="${shapePath(shape)}" fill="${color}"/></svg>`; }
+function cell(svg, caption) { return `<div class="cell">${svg}<div>${caption}</div></div>`; }
+function bellIcon(size, bg, fg) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="${bg}"/>
+    <g transform="translate(4.8 4.4) scale(.6)"><path d="${BELL}" fill="${fg}"/><path d="${CLAPPER}" fill="${C.ink}"/></g></svg>`;
+}
+
+function render() {
+  uid = 0;
+  const v = VARIANTS[current];
+  document.getElementById('label').textContent = `${current} (${v.name})`;
+  document.getElementById('title').textContent = `Variant ${current}: ${v.name}`;
+  document.getElementById('pitch').textContent = v.pitch;
+
+  const neighbors = ['#E8A33D', '#5A9E6F', '#7A5BC7', '#D9534F', '#3B8ED0', '#888', '#2E2E2E'];
+  const phone = (mode, shape, kind) => `<div class="phone ${mode}">${
+    neighbors.map((c, i) => i === 5
+      ? `<div class="app">${icon(v, { size: 56, kind, shape })}<span>Pollyanna</span></div><div class="app">${fake(c, shape)}<span>App</span></div>`
+      : `<div class="app">${fake(c, shape)}<span>App</span></div>`).join('')}</div>`;
+  document.getElementById('phones').innerHTML =
+    cell(phone('light', 'circle', 'mask'), 'Android, light wallpaper') +
+    cell(phone('dark', 'circle', 'mask'), 'Android, dark wallpaper') +
+    cell(phone('light', 'ios', 'any'), 'iOS');
+
+  document.getElementById('masks').innerHTML = [
+    ['square', 'full maskable art (bleed)', true], ['circle', 'circle'], ['squircle', 'squircle'],
+    ['rounded', 'rounded square'], ['teardrop', 'teardrop'],
+  ].map(([s, c, g]) => cell(icon(v, { size: 120, kind: 'mask', shape: s, guide: g }), c)).join('');
+
+  document.getElementById('nomask').innerHTML =
+    cell(`<svg width="120" height="120" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#fff" stroke="#ddd"/>
+      <foreignObject x="15" y="15" width="70" height="70">${icon(v, { size: 70, kind: 'any', shape: 'square' })}</foreignObject></svg>`,
+      'only "any": boxed in white') +
+    cell(icon(v, { size: 120, kind: 'mask', shape: 'circle' }), 'with a maskable icon');
+
+  const themes = [
+    { label: 'themed, light', bg: '#D3E4F5', fg: '#1F3A55' },
+    { label: 'themed, dark', bg: '#1F3A55', fg: '#BFD6EE' },
+  ];
+  document.getElementById('themed').innerHTML = themes.flatMap(t => [
+    cell(icon(v, { size: 96, kind: 'mono', shape: 'circle', mono: { ...t, gap: false } }), t.label + ', silhouette'),
+    cell(icon(v, { size: 96, kind: 'mono', shape: 'circle', mono: { ...t, gap: true } }), t.label + ', knot cut free'),
+  ]).join('');
+
+  document.getElementById('ios').innerHTML =
+    cell(icon(v, { size: 120, shape: 'ios' }), 'default') +
+    cell(`<div style="background:#111;padding:12px;border-radius:16px">${icon(v, { size: 96, shape: 'ios' })}</div>`, 'on a dark home screen') +
+    cell(`<div style="filter:grayscale(1) sepia(1) hue-rotate(170deg) saturate(2.2) brightness(.85)">${icon(v, { size: 96, shape: 'ios' })}</div>`, 'tinted (rough imitation)');
+
+  document.getElementById('desktop').innerHTML =
+    cell(`<div class="splash">${icon(v, { size: 96, kind: 'mask', shape: 'circle' })}<span>Pollyanna</span></div>`, 'Android splash, white background') +
+    cell(`<div class="titlebar"><div class="bar" style="background:${C.ink}">${icon(v, { size: 16, shape: 'desk' })} Pollyanna</div><div class="body"></div></div>`, 'desktop window, ink title bar') +
+    cell(`<div class="titlebar"><div class="bar" style="background:#fff;color:#222">${icon(v, { size: 16, shape: 'desk' })} Pollyanna</div><div class="body"></div></div>`, 'desktop window, white title bar') +
+    cell(`<div class="dock">${fake('#3B8ED0','ios').replace('class="fake"','class="fake" width="48" height="48"')}${icon(v, { size: 48, shape: 'ios' })}${fake('#5A9E6F','ios').replace('class="fake"','class="fake" width="48" height="48"')}</div>`, 'macOS dock, 48px') +
+    cell(icon(v, { size: 32, shape: 'desk' }), 'Windows taskbar, 32px');
+
+  const menu = dark => `<div class="menu ${dark ? 'dark' : ''}">
+      <div>${bellIcon(28, C.pale, C.blue)} What's new</div>
+      <div>${icon(v, { size: 28, kind: 'mask', shape: 'circle' })} Cousins' Swap</div></div>`;
+  document.getElementById('shortcuts').innerHTML = cell(menu(false), 'light') + cell(menu(true), 'dark');
+
+  document.getElementById('ladder').innerHTML = [16, 24, 32, 48, 60, 96, 180].map(s =>
+    cell(icon(v, { size: s, shape: s >= 48 ? 'ios' : 'square' }), s + 'px')).join('');
+}
+
+function go(delta) {
+  current = KEYS[(KEYS.indexOf(current) + delta + KEYS.length) % KEYS.length];
+  const u = new URL(location.href); u.searchParams.set('variant', current); history.replaceState(null, '', u);
+  render();
+}
+document.getElementById('prev').onclick = () => go(-1);
+document.getElementById('next').onclick = () => go(1);
+addEventListener('keydown', e => {
+  if (e.target.closest('input,textarea,[contenteditable]')) return;
+  if (e.key === 'ArrowLeft') go(-1);
+  if (e.key === 'ArrowRight') go(1);
+});
+document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute"><defs>
+  <path id="ribbon" d="${RIBBON}"/><path id="fold" d="${FOLD}"/></defs></svg>`);
+render();
+</script>
+</body>
+</html>
