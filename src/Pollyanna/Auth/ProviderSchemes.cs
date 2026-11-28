@@ -91,6 +91,10 @@ public static class ProviderSchemes
                 // Behind a TLS-terminating proxy the request looks like plain HTTP; the callback must
                 // be the public URL.
                 context.ProtocolMessage.RedirectUri = redirectUri;
+                // TEST BRANCH ONLY (map #107, checklist item 4): never merged.
+                if (Environment.GetEnvironmentVariable("PTEST_DISALLOW_WEBVIEW") == "true"
+                    && provider.Issuer.Contains("accounts.google.com"))
+                    context.ProtocolMessage.SetParameter("disallow_webview", "true");
                 return Task.CompletedTask;
             };
             o.Events.OnTicketReceived = async context =>

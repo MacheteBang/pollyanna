@@ -28,6 +28,10 @@
     <link rel="stylesheet" href="~/css/tablecloth.css" asp-append-version="true">
     <link rel="icon" href="~/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="~/apple-touch-icon.png">
+    @if (Environment.GetEnvironmentVariable("PTEST_NO_MANIFEST") != "true")
+    {
+        <link rel="manifest" href="~/manifest.webmanifest">
+    }
     <script src="~/js/site.js" asp-append-version="true" defer></script>
 </head>
 <body>
