@@ -1680,7 +1680,7 @@ are on throwaway branches named in those tickets
   settings.
 - Operator docs: DEPLOYMENT.md §4 and §9 as §17 **Operator docs** says;
   CONTRIBUTING.md a line on DevTools' "Update on reload".
-- Built (#122), no-store and what gets cleared: one Razor Pages filter
+- **Built: no-store and what gets cleared (#122).** One Razor Pages filter
   (`Infrastructure/NoStoreForSignedIn.cs`, added in `Program.cs`) sends
   `Cache-Control: no-store` on every page whose endpoint isn't anonymous,
   with a form or without; anonymous pages, static files, `/live` and
@@ -1693,6 +1693,15 @@ are on throwaway branches named in those tickets
   error pages, a missing page and the static files aren't, signed in or
   not; `/live` keeps `no-cache, no-store`; sign-out and deletion send
   exactly `"storage"`, and no other page, post or sign-in sends the header.
+- **Built: the touch icon (#124).** `apple-touch-icon.png` is "Bow white"
+  (§12): the bow with its folds and white edge on a plain white 180px tile,
+  150px across at (15, 17), rendered once with `rsvg-convert -w 180 -h 180
+  -b white` from `docs/assets/touch-icon.svg`, which replaces the gingham
+  source and matches `bow-white` on `research/ios-icon-device-test` pixel
+  for pixel. The page head still links the one touch icon, with no
+  `media`. Tests pin a 180px PNG, a white top row (no cloth), and a single
+  link without `media` on signed-out and signed-in pages. The manifest
+  icons and the favicon are untouched.
 
 ### Next: in-app notifications and live pages (specified, not built)
 
