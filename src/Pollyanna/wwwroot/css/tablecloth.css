@@ -1077,6 +1077,7 @@ details.editor > form, details.editor > p, details.editor > div { margin-bottom:
 /* "Bigger changes" (spec §7): one red-bordered box, a row per change with its name and a short
    line on the left and a small button on the right; the button opens the confirmation under it.
    Only cancel's button is red. */
+#changes { display: flex; flex-direction: column; gap: var(--space-3); }
 .danger { border: var(--line) solid var(--red); border-radius: var(--corner); }
 .danger-row + .danger-row { border-top: var(--line) solid var(--pale); }
 .danger-row > summary {
