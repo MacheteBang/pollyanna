@@ -1715,6 +1715,16 @@ are on throwaway branches named in those tickets
   `media`. Tests pin a 180px PNG, a white top row (no cloth), and a single
   link without `media` on signed-out and signed-in pages. The manifest
   icons and the favicon are untouched.
+- **Built: the offline page (#126).** `Pages/Offline.cshtml` at `/offline`,
+  anonymous (`AllowAnonymousToPage`), in the error-page look through the
+  normal layout. Its page model clears the request's user before rendering,
+  so the masthead is the brand alone whoever asks, and marks the notice as
+  shown, so a waiting one-shot notice is neither shown nor used up. Tests:
+  `OfflinePageTests` (the words, the title and the one "Try again" link with
+  `href=""`, no "Back to your events", the girl at 130px and no cloth, the
+  same stylesheet URL as other pages; signed in, the same bytes as signed
+  out; a waiting notice left for its page) and `PairingSecrecyTests`, which
+  now renders `/offline` for every viewer.
 
 ### Next: in-app notifications and live pages (specified, not built)
 
