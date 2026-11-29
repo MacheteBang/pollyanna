@@ -1680,6 +1680,15 @@ are on throwaway branches named in those tickets
   settings.
 - Operator docs: DEPLOYMENT.md §4 and §9 as §17 **Operator docs** says;
   CONTRIBUTING.md a line on DevTools' "Update on reload".
+- **Built: the touch icon (#124).** `apple-touch-icon.png` is "Bow white"
+  (§12): the bow with its folds and white edge on a plain white 180px tile,
+  150px across at (15, 17), rendered once with `rsvg-convert -w 180 -h 180
+  -b white` from `docs/assets/touch-icon.svg`, which replaces the gingham
+  source and matches `bow-white` on `research/ios-icon-device-test` pixel
+  for pixel. The page head still links the one touch icon, with no
+  `media`. Tests pin a 180px PNG, a white top row (no cloth), and a single
+  link without `media` on signed-out and signed-in pages. The manifest
+  icons and the favicon are untouched.
 
 ### Next: in-app notifications and live pages (specified, not built)
 
