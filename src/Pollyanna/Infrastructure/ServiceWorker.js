@@ -54,11 +54,18 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
     const request = event.request;
     const url = new URL(request.url);
-    // Left to the browser, so it sees the server's own answer (Clear-Site-Data on sign-out, for one):
+    // Passed by, so the browser sees the server's own answer (Clear-Site-Data on sign-out, for one):
     // posts, other sites, the live stream and its refetches, sign-in and pictures.
     if (request.method !== "GET" || url.origin !== self.location.origin) return;
-    if (url.pathname === "/live" || request.headers.has("Pollyanna-Live")) return;
-    if (url.pathname.startsWith("/auth/") || /^\/people\/[^/]+\/picture$/.test(url.pathname)) return;
+    if (url.pathname === "/live" || request.headers.has("Pollyanna-Live")
+        || url.pathname.startsWith("/auth/") || /^\/people\/[^/]+\/picture$/.test(url.pathname)) {
+        // The browser has already sent a navigation's preload request. Left alone, it would send the
+        // navigation a second time, and the sign-in callback can't be redeemed twice. So a navigation
+        // gets the preload's answer as it is, with no offline page.
+        if (request.mode === "navigate")
+            event.respondWith(preloadOrNetwork(event));
+        return;
+    }
 
     if (request.mode === "navigate")
         event.respondWith(navigate(event));
@@ -68,10 +75,14 @@ self.addEventListener("fetch", event => {
     // goes to the network as if there were no worker.
 });
 
+async function preloadOrNetwork(event) {
+    return (await event.preloadResponse) ?? fetch(event.request);
+}
+
 async function navigate(event) {
     let response;
     try {
-        response = (await event.preloadResponse) ?? await fetch(event.request);
+        response = await preloadOrNetwork(event);
         if (!UNREACHABLE.has(response.status)) return response;
     } catch {
         // No network.

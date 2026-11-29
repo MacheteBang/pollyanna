@@ -347,6 +347,13 @@ location / {
 }
 ```
 
+People can add Pollyanna to a phone's home screen. The installed app checks
+`/manifest.webmanifest` and the service worker `/sw.js`, which Pollyanna sends with
+`Cache-Control: no-cache` so a new release reaches it at once. Keep it that way: the proxy must
+not cache, rewrite or redirect either of them. When the proxy answers 502, 503 or 504 (Pollyanna
+is down or restarting), an installed app shows Pollyanna's own "Pollyanna can't be reached"
+page, so a broken proxy can look like a Pollyanna outage; check the proxy's own log too.
+
 `GET /healthz` answers `ok` without sign-in, for the proxy's or your monitoring's checks.
 
 ## 5. Backups
@@ -528,6 +535,13 @@ family uses it, do this once with the production provider, with at least three r
   `X-Accel-Buffering`; behind Cloudflare, set Response Body Buffering to None for `/live`.
 - **No profile pictures.** The container downloads them from the URL in the `picture` claim.
   Without access to that host, people show initials instead; sign-in is not affected.
+- **The installed app shows an old version.** Pages always come from the server; only the
+  stylesheet, the script, the fonts and the offline page are kept on the device, by the
+  service worker. A new release replaces it as soon as the browser checks `/sw.js`, which it
+  does when Pollyanna is opened and at least once a day, so a broken worker is fixed by the
+  next release. Closing and reopening the app, opening Pollyanna in the browser, or removing
+  and adding it to the home screen again picks the release up. If it never does, check that
+  the proxy isn't caching `/sw.js` (section 4).
 
 ## 10. Building and publishing the image
 
