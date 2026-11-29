@@ -1680,8 +1680,17 @@ are on throwaway branches named in those tickets
   settings.
 - Operator docs: DEPLOYMENT.md §4 and §9 as §17 **Operator docs** says;
   CONTRIBUTING.md a line on DevTools' "Update on reload".
-- Built (#123): the manifest, the installed icon set and the "What's new"
-  shortcut. A static `wwwroot/manifest.webmanifest` with every field in
+- **Built: the touch icon (#124).** `apple-touch-icon.png` is "Bow white"
+  (§12): the bow with its folds and white edge on a plain white 180px tile,
+  150px across at (15, 17), rendered once with `rsvg-convert -w 180 -h 180
+  -b white` from `docs/assets/touch-icon.svg`, which replaces the gingham
+  source and matches `bow-white` on `research/ios-icon-device-test` pixel
+  for pixel. The page head still links the one touch icon, with no
+  `media`. Tests pin a 180px PNG, a white top row (no cloth), and a single
+  link without `media` on signed-out and signed-in pages. The manifest
+  icons and the favicon are untouched.
+- **Built: the manifest, the installed icon set and the "What's new"
+  shortcut (#123).** A static `wwwroot/manifest.webmanifest` with every field in
   §17's table, served as `application/manifest+json` with `Cache-Control:
   no-cache` (set in `UseStaticFiles`' `OnPrepareResponse`), and linked with
   the white `theme-color` meta from `_Tablecloth.cshtml`. The icons'
@@ -1689,7 +1698,7 @@ are on throwaway branches named in those tickets
   `icon-monochrome.svg`, `icon-small.svg` and `shortcut-whats-new.svg`
   (the cloth drawn on a 700-unit square so each of the seven checks is 100
   units, blue on both edges); the eight PNGs in `wwwroot` were rendered
-  from them with `rsvg-convert`. The favicon and touch icon are untouched.
+  from them with `rsvg-convert`. The favicon and touch icon are untouched here.
   Tests in `ManifestTests`: the manifest's type, `no-cache` and every field
   (and no others); each icon and shortcut icon it names served as a PNG at
   its claimed size; the manifest link and theme color on signed-out pages
