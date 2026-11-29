@@ -1680,6 +1680,22 @@ are on throwaway branches named in those tickets
   settings.
 - Operator docs: DEPLOYMENT.md §4 and §9 as §17 **Operator docs** says;
   CONTRIBUTING.md a line on DevTools' "Update on reload".
+- Built (#123): the manifest, the installed icon set and the "What's new"
+  shortcut. A static `wwwroot/manifest.webmanifest` with every field in
+  §17's table, served as `application/manifest+json` with `Cache-Control:
+  no-cache` (set in `UseStaticFiles`' `OnPrepareResponse`), and linked with
+  the white `theme-color` meta from `_Tablecloth.cshtml`. The icons'
+  sources are `docs/assets/icon-any.svg`, `icon-maskable.svg`,
+  `icon-monochrome.svg`, `icon-small.svg` and `shortcut-whats-new.svg`
+  (the cloth drawn on a 700-unit square so each of the seven checks is 100
+  units, blue on both edges); the eight PNGs in `wwwroot` were rendered
+  from them with `rsvg-convert`. The favicon and touch icon are untouched.
+  Tests in `ManifestTests`: the manifest's type, `no-cache` and every field
+  (and no others); each icon and shortcut icon it names served as a PNG at
+  its claimed size; the manifest link and theme color on signed-out pages
+  (the chooser, signed out, deleted, failed, error) and signed-in ones
+  (home, "What's new", account, new event). The cloth's symmetry and the
+  maskable bow inside the safe circle were checked by eye on the renders.
 
 ### Next: in-app notifications and live pages (specified, not built)
 

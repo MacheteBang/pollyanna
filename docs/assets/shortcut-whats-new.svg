@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+<!-- Source of src/Pollyanna/wwwroot/icon-shortcut-whats-new-96.png and -192.png, the "What's new"
+     shortcut's icon (rsvg-convert -w 96 -h 96, and -w 192 -h 192). The masthead's bell as it looks
+     "with something new" (filled ribbon blue, ink clapper) but with no red dot, since a fixed icon
+     can't know whether there's news; on pale blue that fills the square, the bell about 40px wide,
+     inside the 80% safe circle (spec §12, §17). -->
+<rect width="96" height="96" fill="#DCE7EE"/>
+<g transform="translate(18 18.4) scale(2.5)">
+  <path d="M12 3a6 6 0 0 0-6 6v3.6L4 16.5h16l-2-3.9V9a6 6 0 0 0-6-6z" fill="#3F6E8C"/>
+  <path d="M9.8 18.5a2.2 2.2 0 0 0 4.4 0z" fill="#1E1A16"/>
+</g>
+</svg>
