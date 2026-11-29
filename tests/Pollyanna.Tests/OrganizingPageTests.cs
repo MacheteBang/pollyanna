@@ -217,10 +217,11 @@ public sealed class OrganizingPageTests : IAsyncLifetime
 
         var page = await browser.GetPageAsync(Manage(ev));
 
-        // Nothing that only opens in place looks like a button, "Bigger changes" included.
-        var summaries = page.QuerySelectorAll("main summary").ToList();
+        // Outside the "Bigger changes" box, whose rows each carry a small button (spec §12
+        // Controls), nothing that only opens in place looks like a button.
+        var summaries = page.QuerySelectorAll("main summary").Where(s => s.Closest("#changes") is null).ToList();
         Assert.All(summaries, s => Assert.DoesNotContain("button", s.ClassList));
-        foreach (var opener in new[] { "Add people", "Add a household", "Add a rule", "Edit details", "Add an organizer", "Cancel this event" })
+        foreach (var opener in new[] { "Add people", "Add a household", "Add a rule", "Edit details", "Add an organizer" })
         {
             var summary = Assert.Single(summaries, s => Squash(s.TextContent) == opener);
             var fold = summary.ParentElement!;

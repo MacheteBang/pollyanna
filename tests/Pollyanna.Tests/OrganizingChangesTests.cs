@@ -101,11 +101,17 @@ public sealed class OrganizingChangesTests : IAsyncLifetime
 
     // ---------- Bigger changes ----------
 
-    /// <summary>"Bigger changes": each change's fold-row label and whether it is red.</summary>
-    static List<(string Label, bool Red)> Changes(IDocument page) =>
-        [.. page.QuerySelectorAll("#changes details.fold").Select(c => (
-            Squash(c.QuerySelector("summary")!.TextContent),
-            c.ClassList.Contains("fold-red")))];
+    /// <summary>"Bigger changes": each row's name, short line, button, and whether the button is red.</summary>
+    static List<(string Name, string Line, string Button, bool Red)> Changes(IDocument page) =>
+        [.. page.QuerySelectorAll("#changes .danger-row").Select(c => (
+            Squash(c.QuerySelector(".danger-name")!.TextContent),
+            Squash(c.QuerySelector(".danger-text .small")!.TextContent),
+            Squash(c.QuerySelector(".danger-button")!.TextContent),
+            c.QuerySelector(".danger-button")!.ClassList.Contains("danger-button-red")))];
+
+    static readonly (string, string, string, bool) Redraw = ("Draw names again", "Everyone gets someone new.", "Draw again", false);
+    static readonly (string, string, string, bool) Archive = ("Archive this event", "Pairings that haven't been revealed stay hidden.", "Archive", false);
+    static readonly (string, string, string, bool) Cancel = ("Cancel this event", "Gone for everyone. Can't be undone.", "Cancel", true);
 
     [Theory]
     [InlineData(EventStatus.Draft)]
@@ -117,57 +123,88 @@ public sealed class OrganizingChangesTests : IAsyncLifetime
 
         var page = await browser.GetPageAsync(Manage(ev));
 
-        Assert.Equal("Bigger changes", Squash(page.QuerySelector("#changes > summary")!.TextContent));
-        Assert.Equal([("Cancel this event", true)], Changes(page));
-        Assert.Null(page.QuerySelector("#people-changes"));
+        Assert.Equal("Bigger changes", Squash(page.QuerySelector("#changes h2")!.TextContent));
+        Assert.Equal([Cancel], Changes(page));
+        Assert.Null(page.QuerySelector("#people-menu"));
+        Assert.Null(page.QuerySelector("#late"));
+        Assert.Null(page.QuerySelector("#dropout"));
     }
 
     [Fact]
-    public async Task Once_drawn_bigger_changes_are_fold_rows_for_the_whole_event_and_only_cancel_is_red()
+    public async Task Once_drawn_bigger_changes_are_a_red_bordered_box_of_whole_event_changes()
     {
         var (ann, bob, cy, _) = await FourOthersAsync();
         var ev = await DrawnAsync(ann, bob, cy);
 
         var page = await browser.GetPageAsync(Manage(ev));
 
-        Assert.Equal([
-            ("Draw names again", false),
-            ("Archive this event", false),
-            ("Cancel this event", true),
-        ], Changes(page));
-        // A fold row holding fold rows (spec §12 Controls): no button look, no summary on the right,
-        // no line underneath.
-        Assert.All(page.QuerySelectorAll("#changes summary"), s => Assert.DoesNotContain("button", s.ClassList));
-        Assert.Empty(page.QuerySelectorAll("#changes .fold-hint, #changes .change-line"));
+        Assert.Equal([Redraw, Archive, Cancel], Changes(page));
+        // One box; each row opens its confirmation in place, closed until asked.
+        var box = Assert.Single(page.QuerySelectorAll("#changes .danger"));
+        Assert.All(box.QuerySelectorAll(".danger-row"), r =>
+        {
+            Assert.Equal("DETAILS", r.TagName);
+            Assert.False(r.HasAttribute("open"));
+            Assert.NotNull(r.QuerySelector(".danger-confirm button[type=submit]"));
+        });
         Assert.Empty(page.QuerySelectorAll("#changes .button-fill"));
-        // "Bigger changes" is the last fold on the page, and closed until opened.
-        var changes = page.QuerySelector("#changes")!;
-        Assert.Contains("fold", changes.ClassList);
-        Assert.False(changes.HasAttribute("open"));
-        Assert.Equal("changes", page.QuerySelector("main")!.QuerySelectorAll("details.fold").Last(d => d.ParentElement!.Closest("details") is null).Id);
+        // The last thing on the page, never inside a fold.
+        Assert.Equal("changes", page.QuerySelector("main")!.QuerySelectorAll("section").Last(s => s.ParentElement!.Closest("section") is null).Id);
+        Assert.Null(page.QuerySelector("#changes")!.Closest("details"));
     }
 
     [Fact]
-    public async Task Once_drawn_the_people_changes_are_inside_one_fold_under_the_people()
+    public async Task Once_drawn_the_people_changes_are_in_a_menu_on_the_heading()
     {
         var (ann, bob, cy, _) = await FourOthersAsync();
         var ev = await DrawnAsync(ann, bob, cy);
 
         var page = await browser.GetPageAsync(Manage(ev));
 
-        var fold = page.QuerySelector("#people-changes")!;
-        Assert.Contains("fold", fold.ClassList);
-        Assert.False(fold.HasAttribute("open"));
-        Assert.Equal("Change who's taking part", Squash(fold.QuerySelector("summary")!.TextContent));
-        Assert.Equal(["Someone is joining late", "Someone is dropping out"],
-            fold.QuerySelectorAll(".fold-body details.fold > summary").Select(s => Squash(s.TextContent)));
-        Assert.All(page.QuerySelectorAll("#people-changes summary"), s => Assert.DoesNotContain("button", s.ClassList));
-        // After the people, first of the folds, and "Bigger changes" last.
-        var order = page.QuerySelectorAll("#people, #people-changes, #rules, #settings, #changes").Select(e => e.Id);
-        Assert.Equal(["people", "people-changes", "rules", "settings", "changes"], order);
-        // The line under the people is gone: the joining-late form says it.
+        var menu = page.QuerySelector("#people .group-head #people-menu")!;
+        Assert.Equal("Change who's taking part", menu.QuerySelector("summary")!.GetAttribute("aria-label"));
+        Assert.Equal([
+            ("Someone is joining late", $"/events/{ev}/manage?change=late#late"),
+            ("Someone is dropping out", $"/events/{ev}/manage?change=dropout#dropout"),
+        ], menu.QuerySelectorAll(".menu-list a").Select(a => (Squash(a.TextContent), a.GetAttribute("href")!)));
+        // The forms sit under the list, hidden until picked, each with a way out.
+        foreach (var id in new[] { "late", "dropout" })
+        {
+            var panel = page.QuerySelector($"#{id}")!;
+            Assert.True(panel.HasAttribute("hidden"));
+            Assert.Equal("Never mind", Squash(panel.QuerySelector("[data-closes-change]")!.TextContent));
+        }
+        var order = page.QuerySelectorAll("#people, #late, #dropout, #rules, #changes").Select(e => e.Id);
+        Assert.Equal(["people", "late", "dropout", "rules", "changes"], order);
+        // No fold for them, and the old line under the people is gone: the joining-late form says it.
+        Assert.Null(page.QuerySelector("#people-changes"));
         Assert.DoesNotContain(page.QuerySelectorAll("main p"),
             p => p.Closest("#late") is null && p.TextContent.Contains("Invitations by email wait"));
+    }
+
+    [Theory]
+    [InlineData("late")]
+    [InlineData("dropout")]
+    public async Task Without_the_script_a_menu_item_loads_the_page_with_its_form_open(string change)
+    {
+        var (ann, bob, cy, _) = await FourOthersAsync();
+        var ev = await DrawnAsync(ann, bob, cy);
+
+        var page = await browser.GetPageAsync($"{Manage(ev)}?change={change}");
+
+        Assert.False(page.QuerySelector($"#{change}")!.HasAttribute("hidden"));
+        Assert.True(page.QuerySelector($"#{(change == "late" ? "dropout" : "late")}")!.HasAttribute("hidden"));
+    }
+
+    [Fact]
+    public async Task Before_the_draw_asking_for_a_people_change_opens_nothing()
+    {
+        var (ann, bob, _, _) = await FourOthersAsync();
+        var ev = await app.EventAsync("Stockings", EventStatus.Open, [me], [ann, bob]);
+
+        var page = await browser.GetPageAsync($"{Manage(ev)}?change=late");
+
+        Assert.Null(page.QuerySelector("#late"));
     }
 
     [Fact]
@@ -180,8 +217,8 @@ public sealed class OrganizingChangesTests : IAsyncLifetime
 
         var page = await browser.GetPageAsync(Manage(ev));
 
-        Assert.Equal(["Archive this event", "Cancel this event"], Changes(page).Select(c => c.Label));
-        Assert.NotNull(page.QuerySelector("#people-changes #dropout"));
+        Assert.Equal([Archive, Cancel], Changes(page));
+        Assert.NotNull(page.QuerySelector("#dropout"));
         Assert.Null(page.QuerySelector("#reveal"));
         Assert.Contains("Ann asked to leave", page.QuerySelector("#archive")!.TextContent);
     }
@@ -194,9 +231,10 @@ public sealed class OrganizingChangesTests : IAsyncLifetime
 
         var page = await browser.GetPageAsync(Manage(ev));
 
-        Assert.Equal([("Cancel this event", true)], Changes(page));
+        Assert.Equal([Cancel], Changes(page));
         Assert.DoesNotContain("Nothing to change", Squash(page.QuerySelector("#changes")!.TextContent));
-        Assert.Null(page.QuerySelector("#people-changes"));
+        Assert.Null(page.QuerySelector("#people-menu"));
+        Assert.Null(page.QuerySelector("#late"));
     }
 
     [Fact]

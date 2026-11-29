@@ -100,7 +100,7 @@ public sealed class LivePagesTests : IAsyncLifetime
     {
         { EventStatus.Open, ["event-head", "next-step", "people", "live-invited", "add-people",
             "rules-summary", "rules-body", "settings-summary", "details", "organizers", "changes"] },
-        { EventStatus.Drawn, ["event-head", "next-step", "people", "live-invited", "people-changes",
+        { EventStatus.Drawn, ["event-head", "next-step", "people", "live-invited", "people-change",
             "rules-summary", "rules-body", "settings-summary", "details", "organizers", "changes"] },
     };
 

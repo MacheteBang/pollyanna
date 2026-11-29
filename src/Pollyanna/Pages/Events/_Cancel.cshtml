@@ -1,15 +1,17 @@
 @* "Cancel this event" under "Bigger changes" on the organizing page, for every status but archived
-   (spec §4, §7): a fold row with a red label that opens its confirmation, whose submit is the one
-   red button on the page. *@
+   (spec §4, §7): the last row of the "Bigger changes" box, whose red button opens its confirmation. *@
 @model Pollyanna.Pages.Events.ManageModel
 @using Pollyanna.Infrastructure
 @{
     var people = Model.Participants.Count;
     var invitations = Model.Invitations.Count;
 }
-<details class="fold fold-red change" id="cancel">
-    <summary><span>Cancel this event</span></summary>
-    <form method="post" asp-page-handler="Cancel" class="fold-body">
+<details class="danger-row change" id="cancel">
+    <summary>
+        <span class="danger-text"><span class="danger-name">Cancel this event</span><span class="small soft">Gone for everyone. Can't be undone.</span></span>
+        <span class="danger-button danger-button-red">Cancel</span>
+    </summary>
+    <form method="post" asp-page-handler="Cancel" class="danger-confirm">
         <p><strong>Cancel @Model.Event.Name?</strong> This can't be undone. The event disappears for everyone, organizers included.</p>
         <ul class="change-costs">
             <li>@Format.People(people) in it@(invitations > 0 ? (invitations == 1 ? ", and 1 invitation still waiting" : $", and {invitations} invitations still waiting") : "").</li>

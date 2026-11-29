@@ -1,9 +1,13 @@
-@* "Archive this event" under "Bigger changes" on the organizing page, for a drawn event (spec §4, §6, §7):
-   a fold row that opens its confirmation. Once revealed, archiving is the next step on the cloth instead. *@
+@* "Archive this event" in the "Bigger changes" box on the organizing page, for a drawn event (spec §4,
+   §6, §7): a row whose button opens its confirmation. Once revealed, archiving is the next step on the
+   cloth instead. *@
 @model IReadOnlyList<Pollyanna.Pages.Events.ManageModel.ParticipantRow>
-<details class="fold change" id="archive">
-    <summary><span>Archive this event</span></summary>
-    <form method="post" asp-page-handler="Archive" class="fold-body">
+<details class="danger-row change" id="archive">
+    <summary>
+        <span class="danger-text"><span class="danger-name">Archive this event</span><span class="small soft">Pairings that haven't been revealed stay hidden.</span></span>
+        <span class="danger-button">Archive</span>
+    </summary>
+    <form method="post" asp-page-handler="Archive" class="danger-confirm">
         <p>The event becomes read-only and moves to everyone's past events. This can't be undone. Pairings that haven't been revealed stay hidden for good.</p>
         <partial name="_LeaveRequests" model="Model" />
         <label class="check">
