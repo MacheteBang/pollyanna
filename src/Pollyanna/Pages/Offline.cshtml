@@ -1,0 +1,15 @@
+@page "/offline"
+@model OfflineModel
+@{
+    ViewData["Title"] = "Can't be reached";
+}
+
+@* The offline page (spec §7, §17): the error-page look, the girl large and no cloth. The service
+   worker precaches it and shows it when the network fails. Always rendered signed out (OfflineModel).
+   "Try again" reloads the page the person asked for: href="" is the current address, script or not. *@
+<div class="column lone">
+    <partial name="_TableclothGirl" model="130" />
+    <h1 class="page-title">Pollyanna can't be reached</h1>
+    <p>Check your connection, or try again in a minute.</p>
+    <a class="way-out" href="">Try again</a>
+</div>

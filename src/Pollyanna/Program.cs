@@ -107,6 +107,7 @@ services.AddRazorPages(o =>
 {
     o.Conventions.AllowAnonymousToFolder("/Auth");
     o.Conventions.AllowAnonymousToPage("/Error");
+    o.Conventions.AllowAnonymousToPage("/Offline");
 });
 // A live refetch leaves those notices for the next real visit.
 Pollyanna.Live.LiveTempData.AddTo(services);
