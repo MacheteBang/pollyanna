@@ -23,7 +23,8 @@ Pollyanna on 2026-10-17; see §14 and DEPLOYMENT.md. Still pre-1.0: versions run
   configure. Its only network dependencies are the identity providers the
   operator configures (§2, §3), the hosts that serve people's profile
   pictures and, if email notifications are turned on (§15), a mail relay the
-  operator chooses. External providers such as Google are optional: the
+  operator chooses. The manifest, service worker and icons that make it
+  installable are served by the app itself (§17). External providers such as Google are optional: the
   family's own provider can be the only one.
 
 **Non-goals (v1)**
@@ -36,7 +37,11 @@ Pollyanna on 2026-10-17; see §14 and DEPLOYMENT.md. Still pre-1.0: versions run
 - Participants without an identity-provider account (proxies). Everyone who
   takes part, children included, signs in with their own account at one of
   the configured providers (ADR-0006).
-- Mobile apps. The web UI must work well on phones.
+- Mobile apps and app stores. The web UI must work well on phones, and
+  people can add it to a home screen from the browser (§17, map #107,
+  November 28, 2026). No store listing or wrapper (TWA, Capacitor).
+- Working offline. With no network, Pollyanna shows only a "can't be
+  reached" page; who you're giving to is never kept on the device (§17).
 - Languages other than English. Text lives in the code; dates use one fixed
   English format (in the viewer's time zone, §4).
 
@@ -779,9 +784,12 @@ who is asking.
 | `/past` | signed in | Archived events the user took part in or organized |
 | `/whats-new` | signed in | "What's new" without the script: the "Home" back link, the title, then the same rows as the masthead panel, each with a small "Dismiss" form button that posts to `/whats-new/dismiss` (§16) |
 | `/live` | signed in | The live connection (§16): a server-sent events stream every signed-in page holds open; no page or event in its path. A missing session gets a status, never the redirect to `/auth/login` |
-| `/account` | signed in | "Ways to sign in" (§3): one row per login with its provider's label, the email it last sent, "(no longer set up)" when its issuer isn't configured, and "Remove"; with more than one provider, an outlined "Add <label>" button per provider in configured order; a note that a removed login whose verified email matches is added back on its next sign-in. Then "Emails" with the "Email me about Pollyanna events" switch (§15); "Sign out"; "Delete my account" |
+| `/account` | signed in | "Ways to sign in" (§3): one row per login with its provider's label, the email it last sent, "(no longer set up)" when its issuer isn't configured, and "Remove"; with more than one provider, an outlined "Add <label>" button per provider in configured order; a note that a removed login whose verified email matches is added back on its next sign-in. Then "Emails" with the "Email me about Pollyanna events" switch (§15); "On your phone", hidden inside the installed app (§17); "Sign out"; "Delete my account" |
 | `/auth/login` | anyone | Starts sign-in. With one provider, goes straight to it; with several, the chooser (§3), whose buttons go to `/auth/login/<key>` |
 | `/auth/icon/<key>` | anyone | A provider's logo for its buttons (§3); 404 without one |
+| `/offline` | anyone | "Pollyanna can't be reached", always rendered signed out; the service worker's fallback when the network fails (§17) |
+| `/manifest.webmanifest` | anyone | The web manifest, the same for everyone (§17) |
+| `/sw.js` | anyone | The service worker, generated for each release; never a redirect (§17) |
 | `/healthz` | anyone | Liveness, no data |
 
 - `/events/{id}` also holds "Leave this event" (its confirmation step is the
@@ -1026,9 +1034,21 @@ revealed"). No status word. Empty: "No past events yet. Events move here
 once an organizer archives them."
 
 **Account.** Title "Your account", with name and email in the small line.
-Three groups: "Ways to sign in"; "Emails", whose switch saves when it is
+Four groups: "Ways to sign in"; "Emails", whose switch saves when it is
 flipped, with no Save button (without the script a Save button shows, §15);
-then "Sign out" and "Delete my account".
+"On your phone"; then "Sign out" and "Delete my account".
+
+"On your phone" (decided on #113, November 28, 2026, user) is the same for
+everyone, with no platform detection and no desktop line, and is hidden
+inside the installed app (§17):
+
+> **On your phone**
+> Add Pollyanna to your home screen and it opens like an app.
+> - **iPhone:** tap Share, then "Add to Home Screen".
+> - **Android:** in Chrome, open the ⋮ menu and tap "Add to home screen"
+>   (or "Install app").
+>
+> The first time you open it, you may need to sign in again.
 
 **Confirmations** (leaving, deleting the account). The question is the page
 title ("Leave this event?", "Delete your account?"). What it costs follows
@@ -1045,6 +1065,10 @@ button, only what to do first.
   Nothing was changed. Try again in a minute."
 - Way out: "Back to your events". Sign-in failure pages keep their words
   (§3) and offer the provider buttons again.
+- Offline (§17): "Pollyanna can't be reached" / "Check your connection, or
+  try again in a minute.", title "Can't be reached · Pollyanna". Its one way
+  out is "Try again", a link that reloads the page the person asked for;
+  there's no "Back to your events".
 
 ### Words
 
@@ -1064,6 +1088,10 @@ interface.
   Pollyanna is or the activity itself.
 - Bow and gift words appear only where the bow or the gift is on screen.
 - No all-caps labels.
+- The installed app (GLOSSARY.md) is never named in the interface: it's
+  "add Pollyanna to your home screen", never "the app", "PWA" or "install"
+  ("opens like an app" is a comparison, and the Android step quotes
+  Chrome's own "Install app").
 - "Happening" is an internal word only (GLOSSARY.md) for the thing that
   happens in an event and makes notifications; it never appears in the
   interface. The menu's title is "What's new", never "Inbox" or
@@ -1106,7 +1134,12 @@ no reveal animation under "reduce motion" (§12).
   logs record method, route pattern and status only.
 - Security headers: strict CSP (`default-src 'self'`), `X-Frame-Options: DENY`,
   `Referrer-Policy: no-referrer`. The live connection is a same-origin `GET`
-  under `default-src 'self'`; being read-only, it needs no CSRF token.
+  under `default-src 'self'`; being read-only, it needs no CSRF token. The
+  manifest and `/sw.js` are same-origin too, so the CSP needs no change.
+- Every response that needs a signed-in person sends `Cache-Control:
+  no-store`; sign-out and account deletion send `Clear-Site-Data:
+  "storage"`; the service worker caches a fixed list of public files and
+  never a page (§17).
 - The draw key never appears in logs, error messages or the UI.
 - Logs stay quiet when nothing is wrong. Successful `/healthz` requests are
   not logged. The live connection (§16) logs one line per connection, never
@@ -1211,6 +1244,10 @@ no reveal animation under "reduce motion" (§12).
   frames, the menu and `/whats-new`, a live refetch moving nothing, the
   connection's lifecycle and quiet logs, and exact message times. §16
   **Testing** lists them, with what is checked by hand.
+- Tests for the installable web app (§17, decided November 28, 2026, user):
+  the manifest, `/sw.js`, `no-store`, `Clear-Site-Data`, `/offline` and
+  "On your phone", all through the pages. §17 **Testing** lists them, with
+  what is checked by hand.
 - Manual end-to-end check against the production provider before first use.
 
 ## 10. Milestones
@@ -1240,6 +1277,12 @@ no reveal animation under "reduce motion" (§12).
 - Front end: server-rendered Razor Pages with a little plain JavaScript; no
   front-end build step. Pages work before scripts load where possible
   ("Untie the bow" can be a `<details>` element enhanced by script).
+- Installable (§17; decided on #109, #112 and #115, November 28, 2026,
+  user): a static web manifest and a small hand-written service worker,
+  served by the app. `/sw.js` is an endpoint that fills a script template
+  with the release version and the shell's `asp-append-version` URLs, so
+  there's still no build step. Static files stay on `UseStaticFiles`;
+  `MapStaticAssets` is a separate effort.
 - Live updates (§16; decided on #83 and #91, November 27, 2026, user):
   server-sent events from `TypedResults.ServerSentEvents` in the shared
   framework, read with the browser's built-in `EventSource`. No package, no
@@ -1434,7 +1477,8 @@ is in §14.
   tightened by 0.02em. There is no separate logo drawing. The product's
   name in running text stays "Pollyanna".
 - Marks, kept as drawn:
-  - Bow (the favicon, the touch icon, the reveal, the email): adapted from
+  - Bow (the favicon, the touch icon, the installed icons, the reveal, the
+    email): adapted from
     Microsoft Fluent Emoji "Ribbon" (Flat, MIT): ribbon-blue loops and
     tails, the inner folds in ink at 30%, an ink knot. At 16px the folds are
     left out; the favicon and any 16px use is the bow.
@@ -1451,7 +1495,7 @@ is in §14.
 - The white edge: a mark or ribbon that sits on the cloth, or on a ground a
   mail client may darken, carries a white edge so it stays legible. Three
   places only: the reveal (3px, on the bow and both ribbons), the touch
-  icon, and the email's bow (1.5px at 26px, §15).
+  icon and the installed icons on the cloth (§17), and the email's bow (1.5px at 26px, §15).
 - Statuses are states, shown as plain words. No tags, stamps or badges.
   - A participant sees a small line under the date: `open` "names not drawn
     yet"; `drawn` "names drawn"; `revealed` "everyone's been revealed";
@@ -1531,11 +1575,60 @@ is in §14.
   `color-scheme: light` so browsers don't auto-darken them. The email
   declares light only too, has no designed dark version, and must stay
   readable when a mail client darkens it anyway (§15).
+- The installed icon set (§17; decided on #111, #110, #117 and #119,
+  November 28, 2026, user, on the prototypes on the throwaway
+  `prototype/installed-icons` and `prototype/shortcut-icon` branches and the
+  device test on `research/ios-icon-device-test`). SVG sources live in
+  `docs/assets/`; the PNGs are rendered once with `rsvg-convert` and
+  committed to `wwwroot` (no build step, §11). One set, light only.
+  - The cloth: the bow, with folds and the white edge, on ribbon-blue
+    gingham that fills the square, at **seven checks across**. An odd count
+    makes the cloth symmetric around the bow (six left one edge a blue
+    thread and the other white). It still reads as gingham at 60px: an
+    exception to the 14px check.
+  - `any`, `icon-192.png` and `icon-512.png`: the cloth, with the bow at
+    about 83% of the square.
+  - `maskable`, `icon-maskable-192.png` and `icon-maskable-512.png`: the
+    same cloth bled to every edge, with the bow shrunk to about 60% so all
+    of it sits inside the 80% safe circle.
+  - `monochrome`, `icon-monochrome-512.png`: the bow's silhouette with the
+    knot cut free by a thin gap, so the knot still reads in one color. A
+    small redraw of the bow, used only here. No platform is known to use it
+    yet (Chrome's WebAPKs fetch one only at 24dp); it ships because it's
+    cheap and correct by the spec.
+  - Small sizes: below 48px, the bow alone on transparent, with no cloth
+    (the favicon rule, no folds at 16 and 24). `icon-32.png` is the bow, so
+    browsers don't shrink the cloth into noise in a title bar, taskbar or
+    shortcut menu. The cloth starts at 48px.
+  - Touch icon, `apple-touch-icon.png`, 180px: **"Bow white"**, the bow
+    with its folds and white edge on a plain white tile, 150px across at
+    (15, 17), the same bow artwork as every other icon. iOS segments a flat
+    icon and recolors only the one ground color it finds (#118): in Dark
+    the white goes black, giving a blue bow on black, where the gingham
+    turned into a black, white and blue checkerboard. Tinted maps it by
+    brightness and stays readable. Light and Dark decided; Tinted only
+    breaks ties. iPadOS ignores `media` on the touch icon (it takes the
+    first one), so there's no dark touch icon. The manifest icons keep the
+    cloth, so Android launchers get the gingham; Safari on macOS ("Add to
+    Dock") and Chrome for iOS use the touch icon and get the white tile.
+  - Shortcut icon for "What's new", `icon-shortcut-whats-new-96.png` and
+    `-192.png` (source `docs/assets/shortcut-whats-new.svg`): the bell as
+    it looks "with something new" (filled ribbon blue, ink clapper) with
+    **no red dot**, since a fixed icon can't know whether there's news; on
+    pale blue that fills the square, the bell about 40px wide at 96, inside
+    the 80% safe circle because Android crops shortcut icons to a circle.
+  - The favicon is unchanged.
+  - Known unknowns, left to the system and untested: Android 16 QPR 2's
+    automatic theming and macOS 26's automatic dark icons for installed web
+    apps.
+- The installed app's chrome is white: `theme_color` and
+  `background_color` in the manifest and one `<meta name="theme-color"
+  content="#FFFFFF">`, with no dark version.
+- "On your phone" on `/account` (§7) is a group like "Emails": its heading,
+  the sentence, the two steps as a short list with the platform in bold, and
+  the sign-in line in small soft ink. `@media (display-mode: standalone)`
+  hides it in the stylesheet.
 - Outside the app:
-  - Touch icon, 180px: the bow, with folds and the white edge, tied on
-    gingham that fills the square. Its cloth has six checks across (30px
-    checks), so it still reads as gingham at 60px: an exception to the 14px
-    check.
   - README banner, 1280 × 320 (`docs/assets/banner.svg`): gingham edge to
     edge at 20px checks, with one centered white panel holding the girl and
     the lowercase wordmark, Figtree 800 converted to outlines. Light only;
@@ -1565,6 +1658,28 @@ v1 milestones are done, and milestone 7 (email notifications) is
 built. Branch, commit and PR rules are in CLAUDE.md. Questions about anything the spec
 doesn't cover go to the user one per turn, and each answer is written back into
 this spec.
+
+### Next: installable web app (specified, not built)
+
+Map #107, decided with the user on November 28, 2026 over #108 to #119.
+§17 describes it, with follow-ons in §1, §7, §8, §9, §11 and §12, and
+GLOSSARY.md's **Installed app**. The research, prototypes and test builds
+are on throwaway branches named in those tickets
+(`research/installed-app-sign-in`, `research/service-worker-hazards`,
+`research/ios-dark-icon`, `research/ios-icon-device-test`,
+`prototype/installed-icons`, `prototype/shortcut-icon`,
+`test/installed-app-sign-in`; never merged).
+
+- What changes: a web manifest with one shortcut, the installed icon set
+  and a redrawn touch icon, a minimal service worker at a generated
+  `/sw.js`, the `/offline` page, `no-store` on every signed-in response,
+  `Clear-Site-Data: "storage"` on sign-out and account deletion, and "On
+  your phone" on `/account`.
+- What doesn't: sign-in (§3), every page's content and who sees what, email
+  (§15), the live connection (§16), every page without the script, and the
+  settings.
+- Operator docs: DEPLOYMENT.md §4 and §9 as §17 **Operator docs** says;
+  CONTRIBUTING.md a line on DevTools' "Update on reload".
 
 ### Next: in-app notifications and live pages (specified, not built)
 
@@ -3122,3 +3237,271 @@ back here for the hand checks.
   - the panel with "reduce motion", and `/whats-new` without the script
   - one run behind each of Caddy, nginx and Traefik, with the settings of
     DEPLOYMENT.md §4
+
+## 17. Installable web app
+
+Decided on map #107 (tickets #108 to #119, November 28, 2026, user). People
+can add Pollyanna to a phone's home screen and get an icon that opens
+straight into it, in a window of its own. The app shell is cached so repeat
+loads are fast, and a branded page shows when Pollyanna can't be reached.
+Installing comes first; the cache is a bonus. Whether it is built yet is in
+§14.
+
+Nothing remote and nothing new to run: the manifest, the service worker and
+the icons are served by the app, there's no front-end build step (§11), and
+every page works without the script as before. No new setting.
+
+**Words.** Pollyanna opened from its icon is the *installed app*
+(GLOSSARY.md): the same site and the same person in a different window. The
+interface never names it; it says "add Pollyanna to your home screen".
+
+### The web manifest
+
+Decided on #110, with `scope`, `start_url` and `display` from #108.
+
+- A static `/manifest.webmanifest` in `wwwroot`, the same for everyone,
+  served as `application/manifest+json` with `Cache-Control: no-cache`
+  (set by the app; `UseStaticFiles` sends none). It is linked with
+  `<link rel="manifest">` from `_Tablecloth.cshtml`, so every page has it,
+  the sign-in chooser and signed-out pages included, and people can install
+  before signing in. Browsers fetch it without cookies, so it never needs a
+  session.
+- Its fields:
+
+| Field | Value |
+|---|---|
+| `id` | `"/"`, written out, so moving `start_url` later never changes the installed app's identity |
+| `name`, `short_name` | "Pollyanna" (there is no site-name setting) |
+| `description` | The first sentence of the short about text (§7): "Pollyanna is your family's gift exchange: everyone draws one name and nobody sees who drew whom." |
+| `start_url`, `scope` | `"/"`. The sign-in callback is in scope; the identity provider stays visibly outside it |
+| `display` | `"standalone"`, with no `display_override`, and no `orientation`, so the app turns with the phone |
+| `theme_color`, `background_color` | White, `#FFFFFF`. No dark version: Pollyanna is light only (§12) |
+| `lang`, `dir` | `"en"`, `"ltr"` |
+| `icons` | The installed icon set (§12): `icon-32.png`, `icon-192.png` and `icon-512.png` (`any`), `icon-maskable-192.png` and `icon-maskable-512.png` (`maskable`), `icon-monochrome-512.png` (`monochrome`) |
+| `shortcuts` | One: "What's new" (`name` and `short_name`) → `/whats-new`, no description and no URL parameters, with `icon-shortcut-whats-new-96.png` and `-192.png` |
+
+- No `categories`, no `screenshots` (they would need made-up families and
+  redrawing whenever §12 changes), so browsers show their plain install
+  dialog.
+- Signed out, the "What's new" shortcut goes through sign-in and then to the
+  page (§7 "After sign-in, a user returns to the page they first asked
+  for").
+- "New event" and "Past events" were ruled out as shortcuts: the first is
+  rare and only for organizers, the second one tap from home.
+- `_Tablecloth.cshtml` also gains one `<meta name="theme-color"
+  content="#FFFFFF">`.
+
+### The service worker
+
+Decided on #112, from the research on #109 (`docs/research/service-worker-hazards.md`
+on the throwaway `research/service-worker-hazards` branch). Installing never
+depends on it: Chrome and Edge need HTTPS and the manifest, and Safari
+needs nothing.
+
+- **Minimal.** It precaches a fixed list, sends navigations to the network
+  with navigation preload, and shows the offline page when that fails. For
+  everything else it returns without `respondWith`: non-GET requests,
+  `/live`, live refetches (the `Pollyanna-Live` header, §16), `/auth/*`,
+  pictures and other origins. It never answers a post, so the browser sees
+  the server's `Clear-Site-Data` (below).
+- **The precache list** is fixed and written out in the script, never
+  "whatever got fetched": `tablecloth.css` and `site.js` at their versioned
+  URLs, the eight font files, `favicon.svg` and `/offline`. It leaves out
+  the manifest, the installed icon set, `apple-touch-icon.png`, the font
+  licenses and provider logos (`/auth/icon/*`). The Cache API ignores
+  `no-store`, so the list is the only real guarantee of what it keeps.
+- **Precache fetches** use `cache: "reload"`, so an install pulls fresh
+  copies of the plain-URL files (fonts, favicon, `/offline`) from the
+  server, not from the browser's HTTP cache. `/offline` is fetched with
+  `credentials: "omit"`.
+- **What counts as offline:** on a navigation, a network error or a 502,
+  503 or 504 shows the offline page. Every other status passes through,
+  the app's own 500 ("Something went wrong", §7) included.
+- **No private page is ever available offline.** Offline, Pollyanna shows
+  only the offline page. This is a deliberate limit: Pollyanna doesn't work
+  offline, and who you're giving to is never kept on the device (§5.2,
+  ADR-0001, §16).
+- **Every response that needs a signed-in person sends `Cache-Control:
+  no-store`**, set in one place (middleware or a page filter), not per page
+  and not left to antiforgery, which today covers only pages with a form.
+  Anonymous pages and static files keep their own rules.
+- **What gets cleared.** `POST /auth/signout` and account deletion send
+  `Clear-Site-Data: "storage"`, which unregisters the worker and empties its
+  caches. Not `"cache"` (Chrome's support is partial and can hang, and once
+  pages are `no-store` only short-lived pictures remain) and never
+  `"cookies"` (it reaches the whole registrable domain, the family's
+  identity provider included). A session that ends without the person (it
+  expires, or they're removed) can't carry the header, so the next sign-in
+  or sign-out cleans up.
+- **Registration** runs from `site.js` behind `"serviceWorker" in
+  navigator` on every page, signed in or not, in every environment,
+  Development included. With no worker support or with script off,
+  Pollyanna behaves exactly as before, with no notice, and §11's "works
+  without script" holds.
+
+**The offline page.** An anonymous Razor page at `/offline`, rendered
+through the normal layout so its CSS URL can't drift, in the §7/§12
+error-page look (the girl at 130px, no cloth).
+- It **always renders signed out**: the brand alone in the masthead, no
+  bell, no name, whoever asks. Together with `credentials: "omit"` on the
+  precache fetch, that keeps anyone's name out of the cache. Both guards
+  stay; neither is enough alone.
+- Words: title "Can't be reached · Pollyanna", heading "Pollyanna can't be
+  reached", sentence "Check your connection, or try again in a minute."
+- One way out: "Try again", a plain link with `href=""` that reloads the
+  page the person asked for, script or not. No "Back to your events".
+- Visiting `/offline` directly just shows the page.
+
+### How a release reaches an installed app
+
+Decided on #115.
+
+- **`/sw.js` is generated.** An anonymous endpoint (never behind the
+  fallback sign-in policy, never a redirect, `text/javascript`,
+  `Cache-Control: no-cache`) fills a script template with the release
+  version and each shell file's versioned URL, taken from the same
+  file-version provider `asp-append-version` uses. There's no release step
+  to bump, and the script changes whenever a shell file changes. It stays at
+  this one root URL (no `Service-Worker-Allowed` header needed) and uses no
+  `importScripts`.
+- **Takeover at once.** The new worker calls `skipWaiting()` and
+  `clients.claim()`, and `activate` deletes every older cache. There's no
+  "A new version is ready" line: pages always come from the network, so
+  nothing visible lives in the worker. A page from the old release that
+  asks for a file the new cache lacks falls through to the network.
+- **Static files stay on `UseStaticFiles`.** Moving to `MapStaticAssets` is
+  a separate effort (the font URLs inside the CSS, for one); the precache
+  already makes repeat loads fast.
+- **No built-in kill switch.** The next release's `/sw.js` replaces a broken
+  worker; the browser checks on navigation and at least every 24 hours.
+  The emergency option, a no-op worker that unregisters itself, is a design
+  note here, not code.
+- CONTRIBUTING.md gains a line about DevTools' "Update on reload" for anyone
+  editing the worker script.
+
+### Signing in from an installed app
+
+Decided on #108 (research on the throwaway `research/installed-app-sign-in`
+branch) and tested on real phones on #114.
+
+- §3 is unchanged: the plain top-level redirect to the provider, and the
+  persistent, server-set, `HttpOnly` 30-day session cookie. No
+  `window.open`, no reload-on-return script, no second way to sign in, and
+  the provider is never pulled into scope.
+- Android and desktop Chrome and Edge open the provider in the app window
+  with its origin showing and come back signed in; they share the
+  browser's cookies.
+- iOS (26, tested with both a self-hosted provider and Google) opens the
+  provider in an in-app sheet that closes by itself, leaving the app window
+  signed in. A Home Screen app has its own cookie jar, so expect one more
+  sign-in after installing; the "On your phone" section says so (§7).
+- Email links (§15) open in Safari on iOS, never the installed app; the
+  person is signed in there too, so no warning is needed.
+- Google shouldn't refuse any installed-app path: the sheet, Custom Tabs
+  and Chrome app windows are the browsers Google itself recommends.
+
+### Inviting people to install
+
+Decided on #113.
+
+- No invitation in the flow: nothing on home and no dismissible line, since
+  home opens on the one thing that is the person's to do (§7). Android and
+  desktop browsers already offer install in their own UI.
+- No "Install" button and no `beforeinstallprompt`: it's Chromium-only,
+  needs script and duplicates the browser.
+- An "On your phone" section on `/account` (§7, §12) carries the steps, the
+  same for everyone with no platform detection, hidden inside the installed
+  app with `@media (display-mode: standalone)`: no script and no stored
+  state.
+
+### Accepted limits
+
+- Pollyanna doesn't work offline (above).
+- On iOS, a person signs in once more after installing.
+- A proxy's 502, 503 or 504 shows Pollyanna's own "can't be reached" page in
+  an installed app, so a broken proxy can look like a Pollyanna outage.
+- A broken worker stays until the next release reaches the browser (at most
+  about a day after that release, or the next navigation).
+- iPadOS ignores `media` on the touch icon (#118), so there's no separate
+  dark touch icon; iOS's own Dark and Tinted treatments decide the look
+  (§12).
+- No platform is known to use the `monochrome` icon yet; Android's and
+  macOS's automatic theming of installed web apps is whatever the system
+  does (§12).
+
+### Out of scope
+
+- **App stores and wrappers** (TWA, PWABuilder, Capacitor): a store listing
+  is tied to one domain while each family hosts its own Pollyanna, Apple
+  rejects thin wrappers, and store apps tend to bring vendor push back.
+  A "connect to any server" app would be a separate effort (§1).
+- **Web push** stays a §1 non-goal.
+- **A badge on the installed icon** (the Badging API, from page script
+  without a push service) could show that "What's new" has something. It
+  is a separate effort after §16, and installing doesn't depend on it.
+- **Share target and file handling:** no job in a gift exchange.
+- **`MapStaticAssets`** (above).
+
+### Operator docs
+
+- DEPLOYMENT.md §4 gains a paragraph: `/sw.js` and `/manifest.webmanifest`
+  are sent `no-cache` and must stay so; the proxy must not cache, rewrite or
+  redirect them. It also says that a proxy's 502, 503 or 504 shows
+  Pollyanna's own "can't be reached" page in an installed app, so a broken
+  proxy can look like a Pollyanna outage.
+- DEPLOYMENT.md §9 gains "The installed app shows an old version": the next
+  release replaces a broken worker, and the browser checks at least daily;
+  opening Pollyanna in the browser or reinstalling also picks it up.
+- No change to `help`, README.md, the example Compose file or the settings.
+
+### Testing
+
+Decided while writing this section (November 28, 2026, user): no new seam.
+Everything that can be tested goes through the request seam in
+`docs/agents/testing.md` (`TestApp`, `TestBrowser`); what the worker does
+inside a browser is checked by hand, like §16, with no browser test tooling
+and no JavaScript test runner.
+
+- **Manifest:** `/manifest.webmanifest` answers signed out with
+  `application/manifest+json` and `Cache-Control: no-cache`, parses as JSON
+  and carries every field in the table above; each icon and shortcut icon
+  it names is served; every page, signed in or out, links it and carries the
+  `theme-color` meta.
+- **`/sw.js`:** answers signed out with a 200, never a redirect,
+  `text/javascript` and `Cache-Control: no-cache`; its body names the
+  current versioned URLs of `tablecloth.css` and `site.js` (the same ones
+  the pages link), the eight font files, `favicon.svg` and `/offline`, and
+  no other page path, no manifest, no icon and nothing under `/auth/`.
+- **`no-store`:** every signed-in page, `/whats-new` and the account pages
+  among them, sends `Cache-Control: no-store`, with or without a form;
+  anonymous pages and static files don't get it from the new rule.
+- **`Clear-Site-Data`:** `POST /auth/signout` and account deletion send
+  exactly `"storage"`; nothing else sends it.
+- **`/offline`:** answers signed out with the heading, sentence, title and
+  "Try again" link above, and a signed-in request gets the same bytes
+  (no bell, no name).
+- **"On your phone":** `/account` shows the section after "Emails" and
+  before "Sign out", with the steps word for word, whether a relay is
+  configured or not; the stylesheet hides it under `display-mode:
+  standalone`.
+- **Secrecy:** `PairingSecrecyTests` covers `/offline` and `/sw.js` (both
+  the same for everyone, so they are trivially byte-identical).
+- **Checked by hand,** on a phone and a desktop browser:
+  - installing on iOS (Safari and Chrome), Android Chrome and desktop
+    Chrome or Edge; the icon, name and splash; the "What's new" shortcut,
+    signed in and out
+  - signing in from the installed app with each provider; whether a browser
+    sign-in carries over on install, where §15 email links open, and how
+    long the installed app stays signed in (left open on #114)
+  - the touch icon in iOS Light, Dark and Tinted, and the maskable and
+    monochrome icons on an Android launcher
+  - the worker: what it precaches (DevTools' Cache Storage holds the list
+    and nothing else, after browsing every page), that `/live`, posts,
+    `/auth/*` and pictures pass it by, the offline page with the network
+    off and behind a proxy returning 502, 503 and 504, and a 500 passing
+    through
+  - a release: a changed shell file takes over at once and old caches go
+  - sign-out and account deletion leave Cache Storage empty and the worker
+    unregistered
+  - script off and a browser without service workers: nothing changes
+  - the "On your phone" section hidden in the installed app

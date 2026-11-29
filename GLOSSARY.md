@@ -218,3 +218,9 @@ _Avoid_: Queue, mail log, sent items
 **Email switch**:
 A person's single "Email me about Pollyanna events" setting, on by default.
 _Avoid_: Subscription, notification preferences, unsubscribe
+
+## Installing
+
+**Installed app**:
+Pollyanna opened from its home-screen or desktop icon in a window of its own, rather than in a browser tab. It is the same site and the same person; only the window differs. The interface never names it, saying "add Pollyanna to your home screen" instead.
+_Avoid_: PWA, mobile app, native app, home-screen icon
