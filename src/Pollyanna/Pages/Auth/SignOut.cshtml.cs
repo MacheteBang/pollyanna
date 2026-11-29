@@ -15,7 +15,7 @@ public sealed class SignOutModel : PageModel
     public async Task<IActionResult> OnPostAsync()
     {
         await HttpContext.SignOutAsync(SessionAuthenticationHandler.SchemeName);
-        ClearSiteStorage.On(Response);
+        ClearSiteStorage.AddTo(Response);
         return Redirect("/auth/signed-out");
     }
 }

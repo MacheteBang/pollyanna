@@ -1,4 +1,3 @@
-using System.Buffers.Binary;
 using System.Net;
 using System.Text.Json;
 using Pollyanna.Tests.Support;
@@ -100,8 +99,8 @@ public sealed class ManifestTests : IAsyncLifetime
             Assert.True(response.StatusCode == HttpStatusCode.OK, $"{src} answers {response.StatusCode}");
             Assert.Equal("image/png", response.Content.Headers.ContentType!.MediaType);
             var png = await response.Content.ReadAsByteArrayAsync();
-            // The PNG header's width and height, big-endian at bytes 16 and 20.
-            var size = $"{BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(16))}x{BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(20))}";
+            var (width, height) = Png.Size(png);
+            var size = $"{width}x{height}";
             Assert.True(sizes == size, $"{src} claims {sizes} but is {size}");
         }
     }

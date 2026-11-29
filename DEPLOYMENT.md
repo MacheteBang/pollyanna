@@ -537,10 +537,9 @@ family uses it, do this once with the production provider, with at least three r
   Without access to that host, people show initials instead; sign-in is not affected.
 - **The installed app shows an old version.** Pages always come from the server; only the
   stylesheet, the script, the fonts and the offline page are kept on the device, by the
-  service worker. A new release replaces it as soon as the browser checks `/sw.js`, which it
-  does when Pollyanna is opened and at least once a day, so a broken worker is fixed by the
-  next release. Closing and reopening the app, opening Pollyanna in the browser, or removing
-  and adding it to the home screen again picks the release up. If it never does, check that
+  service worker. The next release replaces a broken worker, and the browser checks `/sw.js`
+  for a new one at least once a day. Opening Pollyanna in the browser, or removing it from the
+  home screen and adding it again, also picks the release up. If it never does, check that
   the proxy isn't caching `/sw.js` (section 4).
 
 ## 10. Building and publishing the image

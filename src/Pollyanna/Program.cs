@@ -124,16 +124,7 @@ try
     app.UsePublicScheme();
     app.UseSecurityHeaders();
     app.UseAccessLog();
-    app.UseStaticFiles(new StaticFileOptions
-    {
-        // The installed app's manifest is checked on every launch, so a change reaches it at
-        // once (spec §17); UseStaticFiles sends no Cache-Control of its own.
-        OnPrepareResponse = c =>
-        {
-            if (c.Context.Request.Path == "/manifest.webmanifest")
-                c.Context.Response.Headers.CacheControl = "no-cache";
-        },
-    });
+    app.UseStaticFiles(new StaticFileOptions { OnPrepareResponse = WebManifest.Revalidate });
     app.UseRouting();
     app.UseAuthentication();
     app.UseAuthorization();

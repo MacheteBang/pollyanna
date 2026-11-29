@@ -8,5 +8,5 @@ namespace Pollyanna.Auth;
 /// </summary>
 public static class ClearSiteStorage
 {
-    public static void On(HttpResponse response) => response.Headers["Clear-Site-Data"] = "\"storage\"";
+    public static void AddTo(HttpResponse response) => response.Headers["Clear-Site-Data"] = "\"storage\"";
 }

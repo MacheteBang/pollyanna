@@ -33,12 +33,12 @@ public static partial class ServiceWorker
         app.MapGet(Path, (HttpContext http, IFileVersionProvider versions) =>
         {
             http.Response.Headers.CacheControl = "no-cache";
-            return Results.Text(Script(versions, http.Request.PathBase), "text/javascript", Encoding.UTF8);
+            return Results.Text(Script(versions), "text/javascript", Encoding.UTF8);
         }).AllowAnonymous();
 
-    static string Script(IFileVersionProvider versions, PathString pathBase)
+    static string Script(IFileVersionProvider versions)
     {
-        var filled = ShellFile().Replace(Template, m => versions.AddFileVersionToPath(pathBase, m.Groups[1].Value));
+        var filled = ShellFile().Replace(Template, m => versions.AddFileVersionToPath(PathString.Empty, m.Groups[1].Value));
         // A new cache for every different script, so activating it can drop every older one.
         var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(filled)))[..12];
         return filled

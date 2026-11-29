@@ -43,7 +43,7 @@ public sealed partial class ServiceWorkerTests : IAsyncLifetime
     static async Task<string> ScriptAsync(TestApp app)
     {
         using var browser = app.NewBrowser();
-        return await (await browser.GetAsync("/sw.js")).Content.ReadAsStringAsync();
+        return await (await browser.GetAsync(ServiceWorker.Path)).Content.ReadAsStringAsync();
     }
 
     /// <summary>The stylesheet and script URLs a page links, versioned by asp-append-version.</summary>
@@ -59,7 +59,7 @@ public sealed partial class ServiceWorkerTests : IAsyncLifetime
     {
         using var browser = app.NewBrowser();
 
-        var response = await browser.GetAsync("/sw.js");
+        var response = await browser.GetAsync(ServiceWorker.Path);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("text/javascript", response.Content.Headers.ContentType!.MediaType);
@@ -109,7 +109,7 @@ public sealed partial class ServiceWorkerTests : IAsyncLifetime
         var (browser, _) = await app.SignInAsync(Ana);
         using var _b = browser;
 
-        var response = await browser.GetAsync("/sw.js");
+        var response = await browser.GetAsync(ServiceWorker.Path);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(signedOut, await response.Content.ReadAsStringAsync());

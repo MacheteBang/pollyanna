@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using Pollyanna.Data;
+using Pollyanna.Infrastructure;
 using Pollyanna.MockIssuer;
 using AngleSharp.Html.Parser;
 using Pollyanna.Tests.Support;
@@ -48,7 +49,7 @@ public sealed partial class PairingSecrecyTests : IAsyncLifetime
     /// </summary>
     static async Task<List<string>> PagesAsync(TestBrowser browser, Guid ev, Viewer viewer, bool archived, Guid upcoming)
     {
-        var paths = new List<string> { "/", "/account", "/account/delete", "/past", "/whats-new", "/events/new", $"/events/{ev}", $"/events/{upcoming}/manage", "/offline", "/sw.js" };
+        var paths = new List<string> { "/", "/account", "/account/delete", "/past", "/whats-new", "/events/new", $"/events/{ev}", $"/events/{upcoming}/manage", "/offline", ServiceWorker.Path };
         if (viewer != Viewer.Participant)
             paths.Add($"/events/{ev}/manage");
         if (viewer != Viewer.Organizer)
