@@ -107,7 +107,7 @@ services.AddRazorPages(o =>
 {
     o.Conventions.AllowAnonymousToFolder("/Auth");
     o.Conventions.AllowAnonymousToPage("/Error");
-});
+}).AddMvcOptions(o => o.Filters.Add(new NoStoreForSignedIn()));
 // A live refetch leaves those notices for the next real visit.
 Pollyanna.Live.LiveTempData.AddTo(services);
 services.AddRouting(o => o.LowercaseUrls = true);
