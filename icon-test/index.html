@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iOS icon test</title>
+<meta name="color-scheme" content="light dark">
+<style>body{font:17px/1.5 -apple-system,system-ui,sans-serif;margin:0 auto;padding:16px;max-width:40rem;color:#1E1A16;background:#fff}
+h1{font-size:1.4rem;margin:.2em 0 .6em}h2{font-size:1.1rem;margin-top:1.6em}
+img.icon{width:120px;height:120px;border-radius:26px;border:1px solid #ddd;margin-right:12px;vertical-align:middle}
+.note{background:#F3F6F8;border-left:4px solid #3F6E8C;padding:.6em .9em}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ddd;padding:.4em;text-align:left;vertical-align:top}
+code{font-size:.9em}
+@media (prefers-color-scheme: dark){body{background:#111;color:#eee}.note{background:#1d2730}td,th{border-color:#333}}</style>
+</head>
+<body>
+<h1>iOS icon test</h1>
+<p>A throwaway page for the ticket "Test the installed icon in iOS dark mode on an iPhone". Each link below is a page to add to the Home Screen. It installs as its own icon.</p>
+
+<h2>1. Install, in this order</h2>
+<table>
+<tr><th>Page</th><th>From</th><th>Phone in</th></tr>
+<tr><td><a href="s-media-a/">S Media A</a></td><td>Safari</td><td>Light</td></tr>
+<tr><td><a href="s-media-b/">S Media B</a></td><td>Safari</td><td>Light</td></tr>
+<tr><td><a href="c-media-a/">C Media A</a></td><td>Chrome</td><td>Light</td></tr>
+<tr><td><a href="c-media-b/">C Media B</a></td><td>Chrome</td><td>Light</td></tr>
+<tr><td><a href="sd-media-a/">SD Media A</a></td><td>Safari</td><td>Dark</td></tr>
+<tr><td><a href="sd-media-b/">SD Media B</a></td><td>Safari</td><td>Dark</td></tr>
+<tr><td><a href="swatch/">Swatch</a></td><td>Safari</td><td>Light</td></tr>
+<tr><td><a href="bow-white/">Bow white</a></td><td>Safari</td><td>Light</td></tr>
+<tr><td><a href="bow-blue/">Bow blue</a></td><td>Safari</td><td>Light</td></tr>
+<tr><td><a href="current/">Current</a></td><td>Safari</td><td>Light</td></tr>
+</table>
+<p>Do every <strong>Light</strong> row first, with the Home Screen icons on Default. Then switch the phone to Dark Mode (Control Center or Settings, Display &amp; Brightness) and add the two <strong>SD</strong> pages. Put all ten icons on one Home Screen page.</p>
+
+<h2>2. Screenshot the Home Screen page in each look</h2>
+<p>Touch and hold the Home Screen, tap Edit, then Customize. Take one screenshot of the page with all ten icons in each of these:</p>
+<ol>
+<li><strong>Light:</strong> icons Default (or Light), phone in Light Mode.</li>
+<li><strong>Dark:</strong> icons set to Dark.</li>
+<li><strong>Automatic in the dark:</strong> icons set to Automatic (if iOS 26 offers it), phone in Dark Mode.</li>
+<li><strong>Automatic in the light:</strong> the same, phone in Light Mode.</li>
+<li><strong>Tinted:</strong> icons Tinted, keeping iOS's suggested tint. Note the tint, and whether it's tinted light or dark.</li>
+<li><strong>Clear</strong> (optional): icons Clear.</li>
+</ol>
+<p>Note each screenshot's look in its file name or in the ticket.</p>
+
+<h2>3. Reinstall</h2>
+<ol>
+<li>Remove <strong>Swatch</strong> and <strong>S Media A</strong> from the Home Screen.</li>
+<li>With the icons on Dark and the phone in Dark Mode, add both again from Safari.</li>
+<li>Screenshot in Dark, then switch back to Light and screenshot again.</li>
+<li>Optional: restart the phone and take one more Dark screenshot.</li>
+</ol>
+
+<h2>4. Also note</h2>
+<ul>
+<li>The iOS version (Settings, General, About).</li>
+<li>The icon shown in Safari's Add to Home Screen sheet for each Media page: L (yellow) or D (purple).</li>
+<li>Whether Settings or the App Library show a different icon from the Home Screen.</li>
+</ul>
+<p>The test icons: <img src="img/light.png" alt="L" style="width:48px;vertical-align:middle"> plain, <img src="img/dark.png" alt="D" style="width:48px;vertical-align:middle"> the <code>media</code> one.</p>
+</body>
+</html>
