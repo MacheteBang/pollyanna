@@ -142,7 +142,7 @@ a {
 
 strong, b { font-weight: 800; }
 
-/* Every summary draws its own look (a fold row with its chevron, a "Bigger changes" button): no
+/* Every summary draws its own look (a fold row with its chevron): no
    browser marker. */
 summary { list-style: none; }
 summary::-webkit-details-marker { display: none; }
@@ -934,7 +934,7 @@ html:not(.js) .thread-scroll { display: flex; flex-direction: column-reverse; }
 /* Folds: a row that opens in place, its title on the left, then a small soft hint and a
    chevron on the right. Pale-blue lines above each fold and under the last one. Anything that
    only opens in place is a fold, never a button (spec §12 Controls): "Add people", "Add a
-   household", "Edit details" and the like. */
+   household", "Edit details", and the changes under "Bigger changes". */
 .fold { border-top: var(--line) solid var(--pale); }
 .fold:last-child { border-bottom: var(--line) solid var(--pale); }
 
@@ -1019,24 +1019,12 @@ details.editor > form, details.editor > p, details.editor > div { margin-bottom:
     gap: var(--space-2);
 }
 
-#changes { display: flex; flex-direction: column; gap: var(--space-3); }
 
 .household-name { font-weight: 800; }
 
-/* "Bigger changes": each change is an outlined button (a summary) that opens its confirmation in
-   place, with its one small line underneath. */
-.changes { display: flex; flex-direction: column; gap: var(--space-4); }
-.change { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); }
-.change > details { display: flex; flex-direction: column; align-self: stretch; }
-.change > details > summary { align-self: flex-start; }
-.change-confirm {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    margin-block: var(--space-3) var(--space-2);
-    padding-left: var(--space-4);
-    border-left: var(--line) solid var(--pale);
-}
+/* "Bigger changes" and, once drawn, the people changes: fold rows like any other (spec §12
+   Controls), each opening its confirmation. "Cancel this event" has a red label. */
+.fold-red > summary { color: var(--red); }
 .change-costs { padding-left: var(--space-5); }
 
 /* Rows of a label and its value (the event's details). */

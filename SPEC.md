@@ -957,32 +957,40 @@ they were giving to, and no list.
    "done shopping"; a row with nothing to say stays quiet. With nobody:
    "Nobody's taking part yet." Then "Invited, not signed in yet (N)", with
    "Take back" per row, and "Add people", a fold row (§12 Controls). Once
-   names are drawn: "Invitations by email wait until names are drawn
-   again."
+   names are drawn, two fold rows take the place of "Add people", each
+   opening its patch-or-redraw choice in place (decided November 29, 2026,
+   user: a stack of five equal buttons mixed one-person changes with
+   whole-event ones):
+   - "Someone is joining late": the person, their household, and "Add them
+     and patch" or "Add them and draw names again". It says "They need to
+     have signed in. Invitations by email wait until names are drawn
+     again." and that one person gives to someone new to make room, and
+     nobody else changes.
+   - "Someone is dropping out": "Who's dropping out", and "Take them out
+     and patch" or "Take them out and draw names again". It says only that
+     one person's recipient changes, and nobody, you included, is told
+     whose.
 4. "Who can't draw whom" (households and extra rules) and "Details and
    organizers": closed rows with a summary on the right ("2 households, 1
    rule", "2 organizers") that open in place. The organizers hint reads
    "Organizers manage the event but don't see who drew whom. Being one
    doesn't make them a participant."
-5. "Bigger changes", always open at the bottom. Each is a real button that
-   opens its confirmation, with one small line on what it does:
-   - "Someone is dropping out": "Only that one person's recipient changes,
-     and nobody, you included, is told whose."
-   - "Someone is joining late": "One person gives to someone new to make
-     room. Nobody else changes."
+5. "Bigger changes", always open at the bottom: the changes to the whole
+   event. Each is a fold row (§12 Controls) with nothing on the right but
+   the chevron and no line under it; it opens its confirmation in place,
+   which says what the change does and holds its one button (decided
+   November 29, 2026, user):
    - "Draw names again": "Every assignment is deleted and the event goes
-     back to open. Everyone is told names were drawn again." Its
-     confirmation says in full: "Every assignment is deleted and the event
-     goes back to open, so people and rules can change before you draw
-     again. Everyone is told names were drawn again."
-   - "Archive this event": "Pairings that haven't been revealed stay hidden
-     for good."
-   - "Cancel this event": "Everyone's assignments go, and any question-box
-     messages are deleted. This can't be undone."
+     back to open, so people and rules can change before you draw again.
+     Everyone is told names were drawn again." Hidden while someone waits
+     to leave, since drawing again is then the next step itself.
+   - "Archive this event": read-only, moves to past events, can't be
+     undone, and pairings that haven't been revealed stay hidden for good.
+   - "Cancel this event", its label in red: §4 says what its confirmation
+     holds.
 
-   Before the draw the group holds cancel alone. Once revealed, archiving is
-   the next step and the group holds cancel and "Nothing to change now that
-   everyone's been revealed."
+   Before the draw, and once revealed (archiving is then the next step),
+   the group holds cancel alone.
 6. Once revealed, the "Who drew whom" list takes the place of the people
    list.
 
@@ -1227,7 +1235,7 @@ no reveal animation under "reduce motion" (§12).
   status (the notes editor; an unread question, then the tied gift; the
   viewer's own pairing). The organizing page shows one next step per
   status, each blocker in its place, people rows in words with no checkbox
-  columns, and "Bigger changes" with the right buttons per status. The
+  columns, and "Bigger changes" with the right fold rows per status. The
   switch between "My page" and "Organizing" shows only for an organizer who
   takes part. The new-event form adds nobody and lands on the manage page.
   The masthead has no "Sign out"; the account page does. The about text is
@@ -1469,10 +1477,11 @@ is in §14.
   - A control that only opens something in place is a fold row, the same
     closed row with a chevron as "Who can't draw whom", never a button:
     "Add people", "Add a household", "Add a rule", "Edit details" and "Add
-    an organizer" on the organizing page. The form it opens holds the one
-    button, its submit. "Bigger changes" are the exception: each is a real
-    button that opens its confirmation (§7). Every fold opens without the
-    script (decided 2026-11-27, user). With several sign-in providers every provider button is
+    an organizer" on the organizing page, and the changes after the draw
+    and under "Bigger changes" (§7). The form it opens holds the one
+    button, its submit. Every fold opens without the script (decided
+    2026-11-27, user; "Bigger changes" were real buttons until November
+    29, 2026, user). With several sign-in providers every provider button is
   outlined, each with its logo (§3); a single button is filled.
 - Wordmark: the girl at 40px, then "pollyanna" in lowercase Figtree 800,
   tightened by 0.02em. There is no separate logo drawing. The product's
@@ -1659,6 +1668,19 @@ v1 milestones are done, and milestone 7 (email notifications) is
 built. Branch, commit and PR rules are in CLAUDE.md. Questions about anything the spec
 doesn't cover go to the user one per turn, and each answer is written back into
 this spec.
+
+### Done: changes as fold rows
+
+Decided with the user on November 29, 2026 (§7, §12 Controls). After the
+draw, "Someone is joining late" and "Someone is dropping out" are fold rows
+(`#late`, `#dropout`) under the people, where "Add people" sits before the
+draw. "Bigger changes" (`#changes`) holds only "Draw names again",
+"Archive this event" (`_Archive.cshtml`) and "Cancel this event"
+(`_Cancel.cshtml`, `.fold-red`), each a fold row; the lines under the old
+buttons, the "Invitations by email wait" line and the "Nothing to change"
+line are gone. Every change's fold carries `.change`, which `site.js` reads
+as being edited while open. Tests: `OrganizingChangesTests`,
+`OrganizingPageTests`, `LivePagesTests`.
 
 ### Done: installable web app
 
@@ -1914,9 +1936,10 @@ tickets (`research/live-transport`, `research/live-connection-leaks`,
     (home's panels `event-<id>` in the list `#home-events`; organizing's
     head, next step, people or pairings, invitations, "Add people", the
     rules summary and body, the details and organizers summary, details,
-    organizers and "Bigger changes"). In `site.js`, `livePage` replaces a
+    organizers, "Someone is joining late", "Someone is dropping out" and
+    "Bigger changes"). In `site.js`, `livePage` replaces a
     region whose server HTML changed unless it's being edited (a form with
-    focus or unsaved changes, an open "Bigger changes" confirmation), keeps
+    focus or unsaved changes, an open change's confirmation, `details.change`), keeps
     folds open and focus put, and adds and removes home's panels. Another
     shape swaps the body, saying the line politely, or, while something is
     edited, shows the line with "Show"; a refetch that comes back not found
@@ -2066,7 +2089,8 @@ words, and are left as written.
   its blocker and the way to fix it in place, including "Keep X in
   instead" (`EventManager.KeepInAsync`); the steps row; people rows in
   words; "Who can't draw whom" and "Details and organizers" as folds with
-  a summary; "Bigger changes" at the bottom, each a button over one line.
+  a summary; "Bigger changes" at the bottom (fold rows since November 29,
+  2026; see "Done: changes as fold rows").
 - **New event (#74).** Name, date, budget, taking part and an optional
   earlier event; the form adds nobody else and lands on the organizing
   page.
@@ -3218,8 +3242,9 @@ live: the countdown turning over at midnight, and past events.
   itself again and shows "You're giving to someone new", so an old name is
   never left on screen.
 - **Open folds stay open** (the collapsed notes and people list, "Who
-  can't draw whom", "Details and organizers"). An open confirmation from
-  "Bigger changes" counts as editing; submitted after a state change, the
+  can't draw whom", "Details and organizers"). An open change's
+  confirmation (joining late, dropping out, "Bigger changes") counts as
+  editing; submitted after a state change, the
   server's existing refusal answers it.
 - **While a post is in flight, hints are ignored.** Its response is a
   fresh page.

@@ -409,7 +409,7 @@ function livePage() {
     const editing = root => {
         const focus = document.activeElement;
         return all(root, "form").some(form => form.contains(focus) || dirty(form))
-            || all(root, ".change > details[open]").length > 0
+            || all(root, "details.change[open]").length > 0
             // A filter box (add people) lives in a form, but say so for any field outside one too.
             || (root.contains(focus) && focus.matches("input, textarea, select"));
     };

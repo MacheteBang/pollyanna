@@ -217,11 +217,10 @@ public sealed class OrganizingPageTests : IAsyncLifetime
 
         var page = await browser.GetPageAsync(Manage(ev));
 
-        // Outside "Bigger changes", whose items are real buttons, nothing that only opens in place
-        // looks like a button.
-        var summaries = page.QuerySelectorAll("main summary").Where(s => s.Closest("#changes") is null).ToList();
+        // Nothing that only opens in place looks like a button, "Bigger changes" included.
+        var summaries = page.QuerySelectorAll("main summary").ToList();
         Assert.All(summaries, s => Assert.DoesNotContain("button", s.ClassList));
-        foreach (var opener in new[] { "Add people", "Add a household", "Add a rule", "Edit details", "Add an organizer" })
+        foreach (var opener in new[] { "Add people", "Add a household", "Add a rule", "Edit details", "Add an organizer", "Cancel this event" })
         {
             var summary = Assert.Single(summaries, s => Squash(s.TextContent) == opener);
             var fold = summary.ParentElement!;
@@ -420,7 +419,7 @@ public sealed class OrganizingPageTests : IAsyncLifetime
 
         var page = await browser.GetPageAsync(Manage(ev));
 
-        Assert.Contains("Invitations by email wait until names are drawn again.", page.Body!.TextContent);
+        Assert.Contains("Invitations by email wait until names are drawn again.", page.QuerySelector("#late")!.TextContent);
         Assert.Null(page.QuerySelector("#add-people"));
     }
 
