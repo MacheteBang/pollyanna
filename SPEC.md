@@ -1680,6 +1680,19 @@ are on throwaway branches named in those tickets
   settings.
 - Operator docs: DEPLOYMENT.md §4 and §9 as §17 **Operator docs** says;
   CONTRIBUTING.md a line on DevTools' "Update on reload".
+- **Built: "On your phone" (#125).** `Pages/Account.cshtml` has a
+  `section#phone` group after "Emails" (after "Ways to sign in" with no
+  relay) and before "Sign out": the heading, the sentence, the two steps as
+  a bulleted `ul.phone-steps` with the platform in `<b>`, and the sign-in
+  line in `small soft`, word for word as §7. `tablecloth.css` hides
+  `#phone` under `@media (display-mode: standalone)`; no script. Tests
+  (`OnYourPhoneTests`, request seam, parsed HTML): the words, order and
+  classes with and without a relay; the stylesheet's standalone rule and no
+  `display-mode` in `site.js`; no other page (home, past, "What's new", new
+  event, event, organizing, delete confirmation, sign-in, signed out) says
+  "home screen", "Install" or "On your phone", and no page says "PWA".
+  `AccountPageTests` now expects four groups. Hiding it in the installed
+  app is checked by hand (§17 **Testing**).
 
 ### Next: in-app notifications and live pages (specified, not built)
 

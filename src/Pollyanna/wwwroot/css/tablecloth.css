@@ -723,6 +723,14 @@ html:not(.js) .thread-scroll { display: flex; flex-direction: column-reverse; }
 
 .group-buttons { margin-top: var(--space-2); }
 
+/* "On your phone" on /account (spec §17): the two steps as a short bulleted list, and nothing of it
+   inside the installed app, with no script. */
+.phone-steps { padding-left: var(--space-5); }
+
+@media (display-mode: standalone) {
+    #phone { display: none; }
+}
+
 /* Rows split by pale-blue lines: what the row is on the left, its action on the right. */
 .rows {
     padding: 0;
