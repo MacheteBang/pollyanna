@@ -1741,6 +1741,53 @@ are on throwaway branches named in those tickets
   (the chooser, signed out, deleted, failed, error) and signed-in ones
   (home, "What's new", account, new event). The cloth's symmetry and the
   maskable bow inside the safe circle were checked by eye on the renders.
+- **Built: the service worker (#127).** `Infrastructure/ServiceWorker.cs`
+  maps an anonymous `GET /sw.js` (`no-cache`, `text/javascript`) that fills
+  the hand-written template `Infrastructure/ServiceWorker.js` (an embedded
+  resource, outside `wwwroot`): `{{/css/tablecloth.css}}` and
+  `{{/js/site.js}}` become the versioned URLs from `IFileVersionProvider`,
+  and the cache is named `pollyanna-<release>-<hash of the filled script>`,
+  so a release or a changed shell file is a new script and a new cache. The
+  worker precaches the fixed list with `cache: "reload"` (`/offline` also
+  with `credentials: "omit"`), calls `skipWaiting()`, and on activate
+  deletes every other cache, enables navigation preload and claims clients.
+  Navigations use the preload response or the network, and a network error
+  or a 502, 503 or 504 shows the cached `/offline`; precached URLs come from
+  the cache; everything else passes. One change from §17's wording: a
+  *navigation* to a pass-by path (`/auth/*`, a picture, `/live`) gets the
+  preload's own response through `respondWith`, with no offline page,
+  because a navigation left alone after its preload request is sent twice
+  by the browser, and the second `/auth/callback` failed the sign-in with
+  `invalid_grant` (seen in Chromium). Non-GET requests, other origins and
+  every non-navigation pass-by still return without `respondWith`. `site.js`
+  registers `/sw.js` behind `"serviceWorker" in navigator`. Tests in
+  `ServiceWorkerTests`: the type, `no-cache`, a 200 and no
+  `Service-Worker-Allowed` signed out; the quoted paths are exactly the
+  pages' own versioned stylesheet and script URLs, the eight fonts,
+  `/favicon.svg` and `/offline` (plus the `/live` and `/auth/` pass-by
+  rules), with no `.webmanifest`, `.png`, `.txt`, `importScripts` or
+  unfilled placeholder, and the release named; each precached URL answers
+  200 signed out; signed in it is the same script; two apps on copies of
+  `wwwroot`, one with a changed stylesheet, serve different scripts naming
+  their own stylesheet URL; `site.js` registers behind the feature check.
+  `PairingSecrecyTests` renders `/sw.js` for every viewer. Checked in
+  headless Chromium against the app behind a throwaway proxy: Cache
+  Storage holds the twelve files and nothing else after browsing every
+  page; stylesheet, script and fonts come from the worker on repeat loads;
+  `/live`, a live refetch, pictures, `/auth/icon/*`, the manifest, icons,
+  posts and other origins pass by; 502, 503, 504, a dropped connection and
+  the network off show the offline page at the asked-for URL, a 500 passes
+  through, and `/auth/login` behind a 502 gets the proxy's 502; the
+  precache fetch of `/offline` carries no cookie; a changed stylesheet's
+  new worker takes over the open page without a reload and the old cache
+  goes; sign-out and account deletion leave Cache Storage and
+  `localStorage` empty and no registration (the next page registers it
+  again); with script off nothing registers. Left for the hand checks: in
+  headless Chromium, once a session had gone through the sign-in redirect,
+  navigations stopped triggering the browser's own `/sw.js` check until the
+  browser restarted (signed out it came within 2 seconds; with or without
+  the preload change), so the takeover there was started with
+  `registration.update()`.
 
 ### Next: in-app notifications and live pages (specified, not built)
 

@@ -64,6 +64,12 @@ POLLYANNA_SMTP_HOST=localhost POLLYANNA_SMTP_PORT=1025 POLLYANNA_SMTP_TLS=none \
 Emails sent through the outbox (opening an event, for one) show at http://localhost:8025.
 Sign in with an email in the mock provider's form, or nobody has an address to send to.
 
+The service worker (`/sw.js`, filled in from `Infrastructure/ServiceWorker.js`) registers in
+development too and keeps the stylesheet, `site.js`, the fonts and the offline page in Cache
+Storage. A changed stylesheet or script gets a new versioned URL and a new worker. When you
+edit the worker template, the fonts or the offline page, tick "Update on reload" under
+Application → Service workers in Chrome's DevTools, so each reload installs the worker afresh.
+
 To try sign-in through pushed authorization requests (PAR), start the mock provider with
 `dotnet run --project src/Pollyanna.MockIssuer -- --MockIssuer:PushedAuthorization=true`.
 
@@ -109,7 +115,8 @@ CI checks that the migrations match the model.
     part's layout (`EmailLayout.razor`, rendered by `MailHtml.cs`) and one file per
     notification kind in `Kinds/`, holding all of that kind's rules.
   - `Configuration/`, `Infrastructure/`: settings and the draw key; startup checks,
-    middleware, and the operator commands (`help`, `healthcheck`, `backup`).
+    middleware, the operator commands (`help`, `healthcheck`, `backup`), and the service
+    worker (`ServiceWorker.cs` fills in the `ServiceWorker.js` template at `/sw.js`).
   - `Pages/`: the screens; `Pages/Events/` holds new event, event page, manage, leave and
     questions; `Past` and `AccountDelete` sit beside the home and account pages.
   - `wwwroot/`: the stylesheet, fonts and the one small script (`js/site.js`); no build step.

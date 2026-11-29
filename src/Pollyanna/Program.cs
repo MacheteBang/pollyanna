@@ -142,6 +142,7 @@ try
     app.MapPictures();
     app.MapProviderIcons();
     app.MapLive();
+    app.MapServiceWorker();
     app.MapRazorPages();
 
     // Check the settings before the host starts: a failure inside a hosted service would have
