@@ -1725,6 +1725,22 @@ are on throwaway branches named in those tickets
   same stylesheet URL as other pages; signed in, the same bytes as signed
   out; a waiting notice left for its page) and `PairingSecrecyTests`, which
   now renders `/offline` for every viewer.
+- **Built: the manifest, the installed icon set and the "What's new"
+  shortcut (#123).** A static `wwwroot/manifest.webmanifest` with every field in
+  §17's table, served as `application/manifest+json` with `Cache-Control:
+  no-cache` (set in `UseStaticFiles`' `OnPrepareResponse`), and linked with
+  the white `theme-color` meta from `_Tablecloth.cshtml`. The icons'
+  sources are `docs/assets/icon-any.svg`, `icon-maskable.svg`,
+  `icon-monochrome.svg`, `icon-small.svg` and `shortcut-whats-new.svg`
+  (the cloth drawn on a 700-unit square so each of the seven checks is 100
+  units, blue on both edges); the eight PNGs in `wwwroot` were rendered
+  from them with `rsvg-convert`. The favicon and touch icon are untouched here.
+  Tests in `ManifestTests`: the manifest's type, `no-cache` and every field
+  (and no others); each icon and shortcut icon it names served as a PNG at
+  its claimed size; the manifest link and theme color on signed-out pages
+  (the chooser, signed out, deleted, failed, error) and signed-in ones
+  (home, "What's new", account, new event). The cloth's symmetry and the
+  maskable bow inside the safe circle were checked by eye on the renders.
 
 ### Next: in-app notifications and live pages (specified, not built)
 
