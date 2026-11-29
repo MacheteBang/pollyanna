@@ -1680,7 +1680,16 @@ are on throwaway branches named in those tickets
   settings.
 - Operator docs: DEPLOYMENT.md §4 and §9 as §17 **Operator docs** says;
   CONTRIBUTING.md a line on DevTools' "Update on reload".
-- Built (#126): the offline page. `Pages/Offline.cshtml` at `/offline`,
+- **Built: the touch icon (#124).** `apple-touch-icon.png` is "Bow white"
+  (§12): the bow with its folds and white edge on a plain white 180px tile,
+  150px across at (15, 17), rendered once with `rsvg-convert -w 180 -h 180
+  -b white` from `docs/assets/touch-icon.svg`, which replaces the gingham
+  source and matches `bow-white` on `research/ios-icon-device-test` pixel
+  for pixel. The page head still links the one touch icon, with no
+  `media`. Tests pin a 180px PNG, a white top row (no cloth), and a single
+  link without `media` on signed-out and signed-in pages. The manifest
+  icons and the favicon are untouched.
+- **Built: the offline page (#126).** `Pages/Offline.cshtml` at `/offline`,
   anonymous (`AllowAnonymousToPage`), in the error-page look through the
   normal layout. Its page model clears the request's user before rendering,
   so the masthead is the brand alone whoever asks, and marks the notice as
