@@ -957,10 +957,11 @@ they were giving to, and no list.
    "done shopping"; a row with nothing to say stays quiet. With nobody:
    "Nobody's taking part yet." Then "Invited, not signed in yet (N)", with
    "Take back" per row, and "Add people", a fold row (§12 Controls). Once
-   names are drawn, two fold rows take the place of "Add people", each
-   opening its patch-or-redraw choice in place (decided November 29, 2026,
-   user: a stack of five equal buttons mixed one-person changes with
-   whole-event ones):
+   names are drawn, "Change who's taking part" takes the place of "Add
+   people": the first of the folds in item 4, closed, holding two fold rows,
+   each opening its patch-or-redraw choice in place (decided November 29,
+   2026, user: a stack of five equal buttons mixed one-person changes with
+   whole-event ones, and seven bold rows side by side were still too much):
    - "Someone is joining late": the person, their household, and "Add them
      and patch" or "Add them and draw names again". It says "They need to
      have signed in. Invitations by email wait until names are drawn
@@ -971,14 +972,15 @@ they were giving to, and no list.
      one person's recipient changes, and nobody, you included, is told
      whose.
 4. "Who can't draw whom" (households and extra rules) and "Details and
-   organizers": closed rows with a summary on the right ("2 households, 1
+   organizers", between "Change who's taking part" (once drawn) and
+   "Bigger changes" in one run of folds: closed rows with a summary on the right ("2 households, 1
    rule", "2 organizers") that open in place. The organizers hint reads
    "Organizers manage the event but don't see who drew whom. Being one
    doesn't make them a participant."
-5. "Bigger changes", always open at the bottom: the changes to the whole
-   event. Each is a fold row (§12 Controls) with nothing on the right but
-   the chevron and no line under it; it opens its confirmation in place,
-   which says what the change does and holds its one button (decided
+5. "Bigger changes", the last fold, closed: the changes to the whole
+   event. Inside, each is a fold row (§12 Controls) with nothing on the
+   right but the chevron and no line under it; it opens its confirmation in
+   place, which says what the change does and holds its one button (decided
    November 29, 2026, user):
    - "Draw names again": "Every assignment is deleted and the event goes
      back to open, so people and rules can change before you draw again.
@@ -990,7 +992,7 @@ they were giving to, and no list.
      holds.
 
    Before the draw, and once revealed (archiving is then the next step),
-   the group holds cancel alone.
+   it holds cancel alone.
 6. Once revealed, the "Who drew whom" list takes the place of the people
    list.
 
@@ -1672,13 +1674,13 @@ this spec.
 ### Done: changes as fold rows
 
 Decided with the user on November 29, 2026 (§7, §12 Controls). After the
-draw, "Someone is joining late" and "Someone is dropping out" are fold rows
-(`#late`, `#dropout`) under the people, where "Add people" sits before the
-draw. "Bigger changes" (`#changes`) holds only "Draw names again",
-"Archive this event" (`_Archive.cshtml`) and "Cancel this event"
-(`_Cancel.cshtml`, `.fold-red`), each a fold row; the lines under the old
-buttons, the "Invitations by email wait" line and the "Nothing to change"
-line are gone. Every change's fold carries `.change`, which `site.js` reads
+draw, "Change who's taking part" (`#people-changes`) is the first fold,
+holding "Someone is joining late" and "Someone is dropping out" (`#late`,
+`#dropout`) as fold rows. "Bigger changes" (`#changes`) is the last fold,
+holding only "Draw names again", "Archive this event" (`_Archive.cshtml`)
+and "Cancel this event" (`_Cancel.cshtml`, `.fold-red`), each a fold row.
+The lines under the old buttons, the "Invitations by email wait" line and
+the "Nothing to change" line are gone. Every change's fold carries `.change`, which `site.js` reads
 as being edited while open. Tests: `OrganizingChangesTests`,
 `OrganizingPageTests`, `LivePagesTests`.
 
@@ -1936,8 +1938,7 @@ tickets (`research/live-transport`, `research/live-connection-leaks`,
     (home's panels `event-<id>` in the list `#home-events`; organizing's
     head, next step, people or pairings, invitations, "Add people", the
     rules summary and body, the details and organizers summary, details,
-    organizers, "Someone is joining late", "Someone is dropping out" and
-    "Bigger changes"). In `site.js`, `livePage` replaces a
+    organizers, "Change who's taking part" and "Bigger changes"). In `site.js`, `livePage` replaces a
     region whose server HTML changed unless it's being edited (a form with
     focus or unsaved changes, an open change's confirmation, `details.change`), keeps
     folds open and focus put, and adds and removes home's panels. Another
