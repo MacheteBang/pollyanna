@@ -169,13 +169,13 @@ public sealed class EventOverTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task An_organizer_who_takes_part_gets_the_switch_and_the_page_is_in_tablecloth()
+    public async Task An_organizer_who_takes_part_gets_the_gear_and_the_page_is_in_tablecloth()
     {
         var ev = await OverAsync(EventStatus.Revealed, revealed: true, organizers: [me]);
 
         var page = await browser.GetPageAsync($"/events/{ev}");
 
-        Assert.NotNull(page.QuerySelector(".page-head nav.switch a[aria-current='page']"));
+        Assert.NotNull(page.QuerySelector(".page-head .title-row a.icon-button"));
         Assert.Empty(page.QuerySelectorAll("[style], style"));
         var hexes = Regex.Matches(page.DocumentElement.OuterHtml, "#[0-9A-Fa-f]{6}\\b").Select(m => m.Value.ToUpperInvariant()).Distinct();
         Assert.All(hexes, h => Assert.Contains(h, Palette));

@@ -85,19 +85,44 @@ public sealed class EventPageTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task An_organizer_who_takes_part_gets_the_two_way_switch_instead_of_the_back_link()
+    public async Task An_organizer_who_takes_part_gets_a_gear_to_the_organizing_page()
     {
-        var ev = await app.EventAsync("Stockings", EventStatus.Draft, [me], [me]);
+        var ev = await app.EventAsync("Stockings", EventStatus.Open, [me], [me]);
 
         var page = await browser.GetPageAsync($"/events/{ev}");
 
         var head = page.QuerySelector(".page-head")!;
-        Assert.Null(head.QuerySelector(".page-head-back"));
-        var links = head.QuerySelectorAll("nav.switch a").Select(a => (Text(a), a.GetAttribute("href"), a.GetAttribute("aria-current"))).ToList();
-        Assert.Equal([("My page", $"/events/{ev}", "page"), ("Organizing", $"/events/{ev}/manage", null)], links);
-        // The event's name comes first; the switch sits right under it.
-        Assert.Equal(["h1", "nav"], head.Children.Take(2).Select(c => c.LocalName));
-        Assert.Equal("Dec 24, 2026 · $25 · draft, only organizers can see it", Text(head.QuerySelector(".page-head-line")));
+        Assert.Equal("Home", Text(head.QuerySelector(".page-head-back")));
+        // The title, then the gear at the end of the same row.
+        var row = head.QuerySelector(".title-row")!;
+        Assert.Equal(["h1", "a"], row.Children.Select(c => c.LocalName));
+        var gear = row.QuerySelector("a.icon-button")!;
+        Assert.Equal($"/events/{ev}/manage", gear.GetAttribute("href"));
+        Assert.Equal("Organize this event", gear.GetAttribute("aria-label"));
+        Assert.Null(page.QuerySelector("nav.switch"));
+    }
+
+    [Fact]
+    public async Task While_it_is_a_draft_an_organizer_who_takes_part_has_only_the_organizing_page()
+    {
+        var ev = await app.EventAsync("Stockings", EventStatus.Draft, [me], [me]);
+
+        var response = await browser.GetAsync($"/events/{ev}");
+
+        Assert.Equal(System.Net.HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal($"/events/{ev}/manage", response.Headers.Location!.OriginalString);
+    }
+
+    [Fact]
+    public async Task A_participant_who_doesnt_organize_gets_no_gear()
+    {
+        var org = await app.PersonAsync("Org");
+        var ev = await app.EventAsync("Stockings", EventStatus.Open, [org], [me, org]);
+
+        var page = await browser.GetPageAsync($"/events/{ev}");
+
+        Assert.Null(page.QuerySelector(".icon-button"));
+        Assert.Null(page.QuerySelector(".title-row"));
     }
 
     [Fact]

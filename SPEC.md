@@ -847,12 +847,17 @@ wordmark only.
   do.
 
 **Page head.** Under the masthead: a small back link ("Home", or the event's
-name on its sub-pages); the page title; one small soft line. An organizer
-who also takes part gets the two-way switch, "My page" / "Organizing", on
-both the event page and the organizing page, in place of the back link.
-The event's name comes first there: the switch sits right under the title
-(decided 2026-11-27, user). An organizer who doesn't take part sees no
-switch and keeps the "Home" back link above the title.
+name on its sub-pages); the page title; one small soft line. On the event
+page an organizer gets a small outlined gear at the end of the title row,
+the same square as the "···" menu, labeled "Organize this event" for
+screen readers, which goes to the organizing page. The organizing page is
+then the event's sub-page: its back link is the event's name, to the
+organizer's own page, once the event is open and they take part, and
+"Home" otherwise. While the event is a draft an organizer has only the
+organizing page: `/events/{id}` and home's panel go straight to it, as they
+always do for an organizer who doesn't take part. (Decided November 29,
+2026, user; this replaces the "My page" / "Organizing" switch of
+2026-11-27.)
 
 **Home, with events.**
 - One panel per event: the event's name and the one thing waiting on the
@@ -928,9 +933,9 @@ archived straight from `drawn` stays sealed (§4): the viewer sees only who
 they were giving to, and no list.
 
 **Organizing an event** (`/events/{id}/manage`).
-1. Head: a "Home" back link (an organizer who doesn't take part); the
-   title; the switch (an organizer who takes part); date and budget; the
-   row of steps (§12 Statuses).
+1. Head: the back link (the event's name once open for an organizer who
+   takes part, "Home" otherwise; §7 Page head); the title; date and
+   budget; the row of steps (§12 Statuses).
 2. The next step: one sentence on where the event stands and one button.
    - `draft`: "Only organizers can see this event. Open it so the people
      you've added can write their notes." / "Open the event"
@@ -1243,9 +1248,9 @@ no reveal animation under "reduce motion" (§12).
   status (the notes editor; an unread question, then the tied gift; the
   viewer's own pairing). The organizing page shows one next step per
   status, each blocker in its place, people rows in words with no checkbox
-  columns, and "Bigger changes" with the right rows per status. The
-  switch between "My page" and "Organizing" shows only for an organizer who
-  takes part. The new-event form adds nobody and lands on the manage page.
+  columns, and "Bigger changes" with the right rows per status. (The
+  switch between "My page" and "Organizing" was replaced on November 29,
+  2026 by the gear and back link of §7 Page head.) The new-event form adds nobody and lands on the manage page.
   The masthead has no "Sign out"; the account page does. The about text is
   long on the empty home, short on the chooser and signed-out pages, and
   absent from home with events. No page a person can reach says "hat" or
@@ -1696,6 +1701,14 @@ under the old buttons, the "Invitations by email wait" line and the
 "Nothing to change" line are gone. Tests: `OrganizingChangesTests`,
 `OrganizingPageTests`, `LivePagesTests`.
 
+The way to the organizing page changed with it. The "My page" /
+"Organizing" switch (`_EventSwitch`) is gone. The event page has a gear
+(`_GearLink`, `.icon-button`) at the end of its title row (`.title-row`)
+for organizers. The organizing page's back link is the event's name once
+open for an organizer who takes part. A draft sends organizers to the
+organizing page (`EventModel`, home's `EventPanel.Href`). Tests:
+`EventPageTests`, `OrganizingPageTests`, `EventOverTests`.
+
 ### Done: installable web app
 
 Map #107, decided with the user on November 28, 2026 over #108 to #119, and
@@ -2091,8 +2104,8 @@ words, and are left as written.
   saves on change (`site.js saveOnChange()`), with a Save button without
   the script.
 - **Event page (#72, #76, #77).** `Event.cshtml` renders `_EventHead` (the
-  switch "My page" / "Organizing" for an organizer who takes part,
-  `_EventSwitch`; the countdown; date, budget and status) and then
+  title, with the gear `_GearLink` for an organizer since November 29,
+  2026; the countdown; date, budget and status) and then
   `_EventBeforeDraw`, `_EventDrawn` or `_EventOver`. Before the draw the
   notes editor comes first. Drawn, the gift (`section#gift`) unties with
   one class, `.gift.untied`, its beats timed by `--k` (`.gift-later`

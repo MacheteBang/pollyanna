@@ -272,7 +272,7 @@ summary::-webkit-details-marker { display: none; }
     padding-inline: var(--space-4);
 }
 
-/* ---------- Page head: back link or switch, title, one small soft line ---------- */
+/* ---------- Page head: back link, title (with the gear for organizers), one small soft line ---------- */
 
 .page-head {
     display: flex;
@@ -771,40 +771,26 @@ html:not(.js) .thread-scroll { display: flex; flex-direction: column-reverse; }
 
 .link-button.small { font: var(--type-small); font-weight: 600; }
 
-/* ---------- Event page (#72): countdown, the two-way switch, the notes field, people rows ---------- */
+/* ---------- Event page (#72): countdown, the gear, the notes field, people rows ---------- */
 
 /* The countdown in the page head: the prominent part of the date line. Filled in by site.js;
    without the script it stays hidden and the date line says the date alone. */
 .page-countdown { font: var(--type-action); }
 
-/* "My page" / "Organizing" (_EventSwitch), under the title: two halves of one outlined control,
-   the current one in ink. */
-.switch {
-    display: inline-flex;
+/* The event page's title row for an organizer (spec §7 Page head): the title, then the gear
+   (_GearLink) to the organizing page at the far end, the same outlined square as the "···" menu. */
+.title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); align-self: stretch; }
+.icon-button {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--tap);
+    height: 36px;
     border: var(--line) solid var(--ink);
     border-radius: var(--corner);
-    overflow: hidden;
-    margin-block: var(--space-1);
+    color: var(--ink);
 }
-
-.switch a {
-    display: flex;
-    align-items: center;
-    min-height: var(--tap);
-    padding: 0 var(--space-4);
-    font: var(--type-small);
-    font-weight: 600;
-    text-decoration: none;
-}
-
-.switch a[aria-current="page"] {
-    background: var(--ink);
-    color: var(--white);
-}
-
-/* The switch clips its halves, so their focus ring goes inside. */
-.switch a:focus-visible { outline-offset: -5px; }
-.switch a[aria-current="page"]:focus-visible { outline-color: var(--white); }
+.icon-button:hover { background: var(--pale); }
 
 /* A field's own button (the notes form) sits just under its control. */
 .field .button { margin-top: var(--space-1); }

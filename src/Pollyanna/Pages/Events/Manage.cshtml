@@ -25,17 +25,17 @@
 }
 
 <div class="column page-head" id="event-head" data-live>
-    @* The event's name first; the switch right under it, or a "Home" back link above it for an
-       organizer who doesn't take part (spec §7 Page head). *@
-    @if (!m.IsParticipant)
+    @* A back link above the title (spec §7 Page head): the event's name, to the organizer's own
+       page, once the event is open and they take part; "Home" otherwise. *@
+    @if (m.IsParticipant && Model.Event.Status != EventStatus.Draft)
+    {
+        <a class="page-head-back" href="/events/@Model.Event.Id">@Model.Event.Name</a>
+    }
+    else
     {
         <a class="page-head-back" href="/">Home</a>
     }
     <h1 class="page-title">@Model.Event.Name</h1>
-    @if (m.IsParticipant)
-    {
-        <partial name="_EventSwitch" model="new Pollyanna.Pages.Shared.EventSwitchView(Model.Event.Id, Organizing: true)" />
-    }
     <p class="page-head-line"><partial name="_When" model="Model.Event.ExchangeDate" />@(string.IsNullOrWhiteSpace(Model.Event.BudgetText) ? "" : " · " + Model.Event.BudgetText)</p>
     <ol class="steps" aria-label="Where this event stands">
         @for (var i = 0; i < Steps.Length; i++)

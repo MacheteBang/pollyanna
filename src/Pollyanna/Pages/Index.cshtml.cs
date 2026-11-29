@@ -26,7 +26,7 @@ public sealed class IndexModel(PollyannaDb db, EventManager events) : PageModel
         public bool Withheld { get; set; }
 
         /// <summary>Where the event opens: its own page, or the organizing page for an organizer who doesn't take part.</summary>
-        public string Href => IsParticipant ? $"/events/{Id}" : $"/events/{Id}/manage";
+        public string Href => IsParticipant && Status != EventStatus.Draft ? $"/events/{Id}" : $"/events/{Id}/manage";
     }
 
     public IReadOnlyList<EventPanel> Events { get; private set; } = [];
