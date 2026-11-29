@@ -959,6 +959,15 @@ function pageParts(root = document) {
     whatsNewTimes();
 }
 
+// The service worker (spec §17): it keeps the stylesheet, this script and the fonts on the device,
+// and shows the offline page when Pollyanna can't be reached. Every page, signed in or not. Without
+// worker support or without this script, nothing changes.
+if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/sw.js").catch(() => {
+        // Refused (a private window, say): pages work just the same.
+    });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
     livePage(); // first, to keep each region as the server sent it, before the parts change it
     pageParts();

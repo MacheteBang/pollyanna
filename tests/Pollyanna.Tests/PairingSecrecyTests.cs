@@ -44,11 +44,11 @@ public sealed partial class PairingSecrecyTests : IAsyncLifetime
     /// Every page the viewer can reach in the event, plus the leave confirmations, the new-event form
     /// (which lists earlier events), plus the manage
     /// page of <paramref name="upcoming"/>, a draft whose add-people control lists the event's people,
-    /// plus the offline page (spec §17), which is the same for everyone.
+    /// plus the offline page and the service worker (spec §17), which are the same for everyone.
     /// </summary>
     static async Task<List<string>> PagesAsync(TestBrowser browser, Guid ev, Viewer viewer, bool archived, Guid upcoming)
     {
-        var paths = new List<string> { "/", "/account", "/account/delete", "/past", "/whats-new", "/events/new", $"/events/{ev}", $"/events/{upcoming}/manage", "/offline" };
+        var paths = new List<string> { "/", "/account", "/account/delete", "/past", "/whats-new", "/events/new", $"/events/{ev}", $"/events/{upcoming}/manage", "/offline", "/sw.js" };
         if (viewer != Viewer.Participant)
             paths.Add($"/events/{ev}/manage");
         if (viewer != Viewer.Organizer)
@@ -187,6 +187,11 @@ public sealed partial class PairingSecrecyTests : IAsyncLifetime
         Assert.StartsWith("/offline 200\n", offline);
         Assert.Contains("<h1 class=\"page-title\">Pollyanna can't be reached</h1>", offline);
         Assert.DoesNotContain("href=\"/account\"", offline);
+
+        // So is the service worker, the same script for everyone (spec §17).
+        var worker = before.Single(p => p.StartsWith("/sw.js "));
+        Assert.StartsWith("/sw.js 200\n", worker);
+        Assert.Contains("\"/offline\"", worker);
 
         // Home's waiting lines are covered: the unread question while drawn, the organizer's line for the draft.
         var home = before.Single(p => p.StartsWith("/ "));
