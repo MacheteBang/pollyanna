@@ -21,6 +21,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#FFFFFF">
     <title>@(ViewData["Title"] is string title ? $"{title} · Pollyanna" : "Pollyanna")</title>
     <link rel="preload" href="~/fonts/figtree-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="~/fonts/figtree-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -28,6 +29,8 @@
     <link rel="stylesheet" href="~/css/tablecloth.css" asp-append-version="true">
     <link rel="icon" href="~/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="~/apple-touch-icon.png">
+    @* The installed app (spec §17): on every page, signed out too, so people can install before signing in. *@
+    <link rel="manifest" href="~/manifest.webmanifest">
     <script src="~/js/site.js" asp-append-version="true" defer></script>
 </head>
 <body>

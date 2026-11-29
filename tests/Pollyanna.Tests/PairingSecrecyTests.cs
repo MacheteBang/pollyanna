@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using Pollyanna.Data;
+using Pollyanna.Infrastructure;
 using Pollyanna.MockIssuer;
 using AngleSharp.Html.Parser;
 using Pollyanna.Tests.Support;
@@ -43,11 +44,12 @@ public sealed partial class PairingSecrecyTests : IAsyncLifetime
     /// <summary>
     /// Every page the viewer can reach in the event, plus the leave confirmations, the new-event form
     /// (which lists earlier events), plus the manage
-    /// page of <paramref name="upcoming"/>, a draft whose add-people control lists the event's people.
+    /// page of <paramref name="upcoming"/>, a draft whose add-people control lists the event's people,
+    /// plus the offline page and the service worker (spec §17), which are the same for everyone.
     /// </summary>
     static async Task<List<string>> PagesAsync(TestBrowser browser, Guid ev, Viewer viewer, bool archived, Guid upcoming)
     {
-        var paths = new List<string> { "/", "/account", "/account/delete", "/past", "/whats-new", "/events/new", $"/events/{ev}", $"/events/{upcoming}/manage" };
+        var paths = new List<string> { "/", "/account", "/account/delete", "/past", "/whats-new", "/events/new", $"/events/{ev}", $"/events/{upcoming}/manage", "/offline", ServiceWorker.Path };
         if (viewer != Viewer.Participant)
             paths.Add($"/events/{ev}/manage");
         if (viewer != Viewer.Organizer)
@@ -180,6 +182,17 @@ public sealed partial class PairingSecrecyTests : IAsyncLifetime
         Assert.DoesNotContain(" gave to you", string.Concat(before));
         if (archived)
             Assert.Contains("Gifts", before.Single(p => p.StartsWith("/past ")));
+
+        // The offline page is covered, and really is the page, rendered signed out.
+        var offline = before.Single(p => p.StartsWith("/offline "));
+        Assert.StartsWith("/offline 200\n", offline);
+        Assert.Contains("<h1 class=\"page-title\">Pollyanna can't be reached</h1>", offline);
+        Assert.DoesNotContain("href=\"/account\"", offline);
+
+        // So is the service worker, the same script for everyone (spec §17).
+        var worker = before.Single(p => p.StartsWith("/sw.js "));
+        Assert.StartsWith("/sw.js 200\n", worker);
+        Assert.Contains("\"/offline\"", worker);
 
         // Home's waiting lines are covered: the unread question while drawn, the organizer's line for the draft.
         var home = before.Single(p => p.StartsWith("/ "));

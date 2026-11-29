@@ -1,12 +1,13 @@
 @* The one-shot result of the last form post, if any. A post that names a place (Finish's "at")
    shows it there, beside its form, when the page renders one; the layout shows it otherwise. *@
+@using Pollyanna.Pages.Shared
 @{
     var place = ViewData["NoticeAt"] as string;
     var wanted = TempData["NoticeAt"] as string;
-    var show = !Context.Items.ContainsKey("NoticeShown") && (place is null || place == wanted);
+    var show = !NoticeShown.In(Context) && (place is null || place == wanted);
     if (show)
     {
-        Context.Items["NoticeShown"] = true;
+        NoticeShown.Mark(Context);
     }
 }
 @if (show && TempData["Error"] is string error)

@@ -59,11 +59,11 @@ public sealed class AccountPageTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Three_groups_ways_to_sign_in_then_emails_then_sign_out_and_delete()
+    public async Task Four_groups_ways_to_sign_in_then_emails_then_on_your_phone_then_sign_out_and_delete()
     {
         var page = await browser.GetPageAsync("/account");
 
-        Assert.Equal(["Ways to sign in", "Emails"], page.QuerySelectorAll("main h2").Select(h => h.TextContent.Trim()));
+        Assert.Equal(["Ways to sign in", "Emails", "On your phone"], page.QuerySelectorAll("main h2").Select(h => h.TextContent.Trim()));
         var main = page.QuerySelector("main")!;
         var signOut = main.QuerySelector("form[action='/auth/signout'] button")!;
         Assert.Equal("Sign out", signOut.TextContent.Trim());
@@ -73,9 +73,9 @@ public sealed class AccountPageTests : IAsyncLifetime
         var delete = main.QuerySelector("a.button[href='/account/delete']")!;
         Assert.Equal("Delete my account", delete.TextContent.Trim());
         Assert.Contains("button-red", delete.ClassList);
-        // Order: logins, then emails, then leaving.
-        var all = main.QuerySelectorAll("#logins, #emails, form[action='/auth/signout'], a[href='/account/delete'].button").ToList();
-        Assert.Equal(["logins", "emails", "FORM", "A"], all.Select(e => e.Id is { Length: > 0 } id ? id : e.TagName));
+        // Order: logins, then emails, then on your phone, then leaving.
+        var all = main.QuerySelectorAll("#logins, #emails, #phone, form[action='/auth/signout'], a[href='/account/delete'].button").ToList();
+        Assert.Equal(["logins", "emails", "phone", "FORM", "A"], all.Select(e => e.Id is { Length: > 0 } id ? id : e.TagName));
     }
 
     [Fact]

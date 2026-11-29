@@ -24,6 +24,8 @@
   <ItemGroup>
     <!-- The bow every HTML email carries inside the message (spec §15). -->
     <EmbeddedResource Include="Notifications/bow.png" LogicalName="Pollyanna.Notifications.bow.png" />
+    <!-- The service worker's template, filled in for each release at /sw.js (spec §17). -->
+    <EmbeddedResource Include="Infrastructure/ServiceWorker.js" LogicalName="Pollyanna.Infrastructure.ServiceWorker.js" />
   </ItemGroup>
 
   <ItemGroup>

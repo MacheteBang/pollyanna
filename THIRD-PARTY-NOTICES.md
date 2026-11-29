@@ -9,6 +9,9 @@ the "Ribbon" emoji (Flat style) in [Microsoft Fluent Emoji](https://github.com/m
 It has been recolored to the Pollyanna palette, and the favicon leaves out the inner folds.
 The bow in every HTML email, `src/Pollyanna/Notifications/bow.png`, is the same bow with its
 folds and a white edge.
+The installed app's icons, `src/Pollyanna/wwwroot/icon-*.png` (drawn from `docs/assets/icon-*.svg`)
+except the "What's new" shortcut's bell, are the same bow; `icon-monochrome-512.png` is its
+silhouette with the knot cut free.
 
 ```
 MIT License

@@ -190,8 +190,33 @@ public sealed class TableclothTests : IAsyncLifetime
 
         var png = await (await browser.GetAsync("/apple-touch-icon.png")).Content.ReadAsByteArrayAsync();
 
-        // The PNG header's width and height, big-endian at bytes 16 and 20.
-        Assert.Equal(180, System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(16)));
-        Assert.Equal(180, System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(20)));
+        Assert.Equal((180, 180), Png.Size(png));
+    }
+
+    [Fact]
+    public async Task The_touch_icon_is_the_bow_on_plain_white_not_on_the_cloth()
+    {
+        using var browser = app.NewBrowser();
+
+        var png = await (await browser.GetAsync("/apple-touch-icon.png")).Content.ReadAsByteArrayAsync();
+
+        // "Bow white" (spec §12): the whole top row is the white tile, where the gingham had blue checks.
+        Assert.All(Png.TopRow(png), pixel => Assert.Equal((255, 255, 255), pixel));
+    }
+
+    [Fact]
+    public async Task Signed_out_and_signed_in_pages_link_one_touch_icon_with_no_media_variant()
+    {
+        using var signedOut = app.NewBrowser();
+        var (signedIn, _) = await app.SignInAsync(new("tess", "Tess Example", "tess@example.com", true, null));
+        using var _ = signedIn;
+
+        foreach (var page in new[] { await signedOut.GetPageAsync("/auth/login"), await signedIn.GetPageAsync("/") })
+        {
+            // iPadOS ignores media on the touch icon and takes the first one (spec §12).
+            var link = Assert.Single(page.QuerySelectorAll("link[rel=apple-touch-icon]"));
+            Assert.Equal("/apple-touch-icon.png", link.GetAttribute("href"));
+            Assert.False(link.HasAttribute("media"));
+        }
     }
 }

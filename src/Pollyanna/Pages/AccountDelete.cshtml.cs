@@ -28,6 +28,7 @@ public sealed class AccountDeleteModel(EventManager events, LiveConnections live
         // Every session went with the account, so its live streams end on every device (spec §16).
         live.EndPerson(User.PersonId());
         await HttpContext.SignOutAsync(SessionAuthenticationHandler.SchemeName);
+        ClearSiteStorage.AddTo(Response);
         return LocalRedirect("/auth/deleted");
     }
 }

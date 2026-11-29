@@ -3,7 +3,7 @@
 @{
     ViewData["Title"] = "Your account";
 }
-@* Account (spec §7): no cloth, three plain groups on white: ways to sign in, emails, then leaving. *@
+@* Account (spec §7): no cloth, plain groups on white: ways to sign in, emails, on your phone, then leaving. *@
 
 <partial name="_PageHead" model='new Pollyanna.Pages.Shared.PageHeadView("Your account", Model.NameAndEmail, new("Home", "/"))' />
 
@@ -55,6 +55,17 @@
             </form>
         </section>
     }
+
+    @* The same for everyone, no platform detection; the stylesheet hides it inside the installed app (spec §17). *@
+    <section class="group" id="phone" aria-labelledby="phone-heading">
+        <h2 class="group-title" id="phone-heading">On your phone</h2>
+        <p>Add Pollyanna to your home screen and it opens like an app.</p>
+        <ul class="phone-steps">
+            <li><b>iPhone:</b> tap Share, then "Add to Home Screen".</li>
+            <li><b>Android:</b> in Chrome, open the ⋮ menu and tap "Add to home screen" (or "Install app").</li>
+        </ul>
+        <p class="small soft">The first time you open it, you may need to sign in again.</p>
+    </section>
 
     <div class="group group-leave">
         <form method="post" action="/auth/signout" asp-antiforgery="true">
