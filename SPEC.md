@@ -1136,8 +1136,8 @@ no reveal animation under "reduce motion" (§12).
   `Referrer-Policy: no-referrer`. The live connection is a same-origin `GET`
   under `default-src 'self'`; being read-only, it needs no CSRF token. The
   manifest and `/sw.js` are same-origin too, so the CSP needs no change.
-- Every response that needs a signed-in person sends `Cache-Control:
-  no-store`; sign-out and account deletion send `Clear-Site-Data:
+- Every signed-in page sends `Cache-Control: no-store` (pictures keep their
+  short private cache); sign-out and account deletion send `Clear-Site-Data:
   "storage"`; the service worker caches a fixed list of public files and
   never a page (§17).
 - The draw key never appears in logs, error messages or the UI.
@@ -1429,8 +1429,9 @@ is in §14.
   checks (a 28px repeat), so one thread reads `#9FB7C6` and a crossing
   `#6F92A9`. No image file.
   - It appears once per screen, as a full-width band under the one white
-    panel; around the gift at the reveal; and behind the mark on the touch
-    icon, the README banner and the social preview.
+    panel; around the gift at the reveal; and behind the mark on the
+    installed icons, the README banner and the social preview (the touch
+    icon is the bow on white).
   - Never behind text, links or fields; never as a border, divider, button
     fill or page background; never in email.
   - Nothing but a white panel sits on the cloth, the marks included (the
@@ -1659,9 +1660,10 @@ built. Branch, commit and PR rules are in CLAUDE.md. Questions about anything th
 doesn't cover go to the user one per turn, and each answer is written back into
 this spec.
 
-### Next: installable web app (specified, not built)
+### Done: installable web app
 
-Map #107, decided with the user on November 28, 2026 over #108 to #119.
+Map #107, decided with the user on November 28, 2026 over #108 to #119, and
+built as #122 to #127. The hand checks in §17 **Testing** are open in #128.
 §17 describes it, with follow-ons in §1, §7, §8, §9, §11 and §12, and
 GLOSSARY.md's **Installed app**. The research, prototypes and test builds
 are on throwaway branches named in those tickets
@@ -1672,7 +1674,7 @@ are on throwaway branches named in those tickets
 
 - What changes: a web manifest with one shortcut, the installed icon set
   and a redrawn touch icon, a minimal service worker at a generated
-  `/sw.js`, the `/offline` page, `no-store` on every signed-in response,
+  `/sw.js`, the `/offline` page, `no-store` on every signed-in page,
   `Clear-Site-Data: "storage"` on sign-out and account deletion, and "On
   your phone" on `/account`.
 - What doesn't: sign-in (§3), every page's content and who sees what, email
@@ -1728,7 +1730,8 @@ are on throwaway branches named in those tickets
 - **Built: the manifest, the installed icon set and the "What's new"
   shortcut (#123).** A static `wwwroot/manifest.webmanifest` with every field in
   §17's table, served as `application/manifest+json` with `Cache-Control:
-  no-cache` (set in `UseStaticFiles`' `OnPrepareResponse`), and linked with
+  no-cache` (set by `Infrastructure/WebManifest.cs` through `UseStaticFiles`'
+  `OnPrepareResponse`), and linked with
   the white `theme-color` meta from `_Tablecloth.cshtml`. The icons'
   sources are `docs/assets/icon-any.svg`, `icon-maskable.svg`,
   `icon-monochrome.svg`, `icon-small.svg` and `shortcut-whats-new.svg`
@@ -1753,8 +1756,8 @@ are on throwaway branches named in those tickets
   deletes every other cache, enables navigation preload and claims clients.
   Navigations use the preload response or the network, and a network error
   or a 502, 503 or 504 shows the cached `/offline`; precached URLs come from
-  the cache; everything else passes. One change from §17's wording: a
-  *navigation* to a pass-by path (`/auth/*`, a picture, `/live`) gets the
+  the cache; everything else passes. One change from §17's first wording,
+  since approved and written into §17: a *navigation* to a pass-by path (`/auth/*`, a picture, `/live`) gets the
   preload's own response through `respondWith`, with no offline page,
   because a navigation left alone after its preload request is sent twice
   by the browser, and the second `/auth/callback` failed the sign-in with
@@ -3407,11 +3410,17 @@ depends on it: Chrome and Edge need HTTPS and the manifest, and Safari
 needs nothing.
 
 - **Minimal.** It precaches a fixed list, sends navigations to the network
-  with navigation preload, and shows the offline page when that fails. For
-  everything else it returns without `respondWith`: non-GET requests,
-  `/live`, live refetches (the `Pollyanna-Live` header, §16), `/auth/*`,
-  pictures and other origins. It never answers a post, so the browser sees
-  the server's `Clear-Site-Data` (below).
+  with navigation preload, and shows the offline page when that fails.
+  Non-GET requests, other origins and every non-navigation request it
+  doesn't precache (`/live`, live refetches with the `Pollyanna-Live`
+  header, §16, `/auth/*`, pictures and the rest) return without
+  `respondWith`. It never answers a post, so the browser sees the server's
+  `Clear-Site-Data` (below).
+- **A navigation to `/auth/*`, `/live` or a picture** gets the navigation
+  preload's own response through `respondWith`, with no offline page
+  (approved by the user, November 28, 2026). A true pass-by makes Chromium
+  send the navigation twice, and a second `/auth/callback` fails the
+  sign-in.
 - **The precache list** is fixed and written out in the script, never
   "whatever got fetched": `tablecloth.css` and `site.js` at their versioned
   URLs, the eight font files, `favicon.svg` and `/offline`. It leaves out
@@ -3429,10 +3438,11 @@ needs nothing.
   only the offline page. This is a deliberate limit: Pollyanna doesn't work
   offline, and who you're giving to is never kept on the device (§5.2,
   ADR-0001, §16).
-- **Every response that needs a signed-in person sends `Cache-Control:
-  no-store`**, set in one place (middleware or a page filter), not per page
-  and not left to antiforgery, which today covers only pages with a form.
-  Anonymous pages and static files keep their own rules.
+- **Every signed-in page sends `Cache-Control: no-store`**, set in one
+  place (middleware or a page filter), not per page and not left to
+  antiforgery, which today covers only pages with a form. Anonymous pages,
+  static files and `/live` keep their own rules, and pictures keep their
+  short private cache.
 - **What gets cleared.** `POST /auth/signout` and account deletion send
   `Clear-Site-Data: "storage"`, which unregisters the worker and empties its
   caches. Not `"cache"` (Chrome's support is partial and can hang, and once
@@ -3578,8 +3588,9 @@ and no JavaScript test runner.
 - **`/sw.js`:** answers signed out with a 200, never a redirect,
   `text/javascript` and `Cache-Control: no-cache`; its body names the
   current versioned URLs of `tablecloth.css` and `site.js` (the same ones
-  the pages link), the eight font files, `favicon.svg` and `/offline`, and
-  no other page path, no manifest, no icon and nothing under `/auth/`.
+  the pages link), the eight font files, `favicon.svg` and `/offline`, plus
+  the `/live` and `/auth/` strings its pass-by rules match, and no other
+  page path, no manifest and no icon.
 - **`no-store`:** every signed-in page, `/whats-new` and the account pages
   among them, sends `Cache-Control: no-store`, with or without a form;
   anonymous pages and static files don't get it from the new rule.

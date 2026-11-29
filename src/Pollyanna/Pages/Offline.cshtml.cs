@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Pollyanna.Pages.Shared;
 
 namespace Pollyanna.Pages;
 
@@ -14,6 +15,6 @@ public sealed class OfflineModel : PageModel
     {
         HttpContext.User = new ClaimsPrincipal(new ClaimsIdentity());
         // The layout's notice is a signed-in post's result; this page never shows one (or uses it up).
-        HttpContext.Items["NoticeShown"] = true;
+        NoticeShown.Mark(HttpContext);
     }
 }
