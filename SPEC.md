@@ -1680,6 +1680,19 @@ are on throwaway branches named in those tickets
   settings.
 - Operator docs: DEPLOYMENT.md §4 and §9 as §17 **Operator docs** says;
   CONTRIBUTING.md a line on DevTools' "Update on reload".
+- Built (#122), no-store and what gets cleared: one Razor Pages filter
+  (`Infrastructure/NoStoreForSignedIn.cs`, added in `Program.cs`) sends
+  `Cache-Control: no-store` on every page whose endpoint isn't anonymous,
+  with a form or without; anonymous pages, static files, `/live` and
+  pictures keep their own rules. `POST /auth/signout` and a successful
+  account deletion send `Clear-Site-Data: "storage"`
+  (`Auth/ClearSiteStorage.cs`); a refused deletion doesn't. Tests in
+  `NoStoreTests`: every signed-in page (home, the event, questions,
+  organizing, leave and new-event pages, `/whats-new`, `/past`, `/account`,
+  `/account/delete`) is `no-store`; the chooser, signed-out, deleted and
+  error pages, a missing page and the static files aren't, signed in or
+  not; `/live` keeps `no-cache, no-store`; sign-out and deletion send
+  exactly `"storage"`, and no other page, post or sign-in sends the header.
 
 ### Next: in-app notifications and live pages (specified, not built)
 
