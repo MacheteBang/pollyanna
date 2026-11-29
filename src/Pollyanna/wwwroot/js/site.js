@@ -354,7 +354,8 @@ const live = { tab: "", posting: false, onRefetch: [] };
 // - [data-live-pair] marks a part between a giver and a recipient; [data-live-withheld] says a
 //   refetch a hint set off left it out, so what this page shows of it stays (spec §16).
 // - [data-live-list][id] holds regions (by id) that come and go, such as home's panels.
-// Being edited: a form with focus or unsaved changes, or an open "Bigger changes" confirmation.
+// Being edited: a form with focus or unsaved changes, an open "Bigger changes" confirmation, or a
+// people change's form shown under the list.
 // The event page's gift is never a region, so its tied or untied state stays as the viewer left it
 // while the parts under the name (their notes, "Done shopping") patch inside it.
 // A giver's or recipient's own content frame (liveConnection) brings this page as they'd see it,
@@ -409,7 +410,7 @@ function livePage() {
     const editing = root => {
         const focus = document.activeElement;
         return all(root, "form").some(form => form.contains(focus) || dirty(form))
-            || all(root, ".change > details[open]").length > 0
+            || all(root, "details.change[open], .change-panel.change:not([hidden])").length > 0
             // A filter box (add people) lives in a form, but say so for any field outside one too.
             || (root.contains(focus) && focus.matches("input, textarea, select"));
     };
@@ -943,6 +944,48 @@ function foldLinks(root = document) {
     }
 }
 
+// The organizing page's people menu once drawn (spec §7): an item shows its change's form under
+// the list and moves to it, and "Never mind" hides it again, without loading the page. Without the
+// script the item loads the page with that form open (?change=…), and "Never mind" loads it without.
+function peopleChanges(root = document) {
+    for (const link of all(root, "a[data-opens-change]")) {
+        link.addEventListener("click", event => {
+            const panel = document.getElementById(link.hash.slice(1));
+            if (!panel) return;
+            event.preventDefault();
+            for (const other of document.querySelectorAll(".change-panel")) other.hidden = other !== panel;
+            const menu = link.closest("details");
+            if (menu) menu.open = false;
+            panel.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+            panel.querySelector("input:not([type=hidden]), select")?.focus({ preventScroll: true });
+        });
+    }
+    for (const link of all(root, "a[data-closes-change]")) {
+        link.addEventListener("click", event => {
+            const panel = link.closest(".change-panel");
+            if (!panel) return;
+            event.preventDefault();
+            panel.hidden = true;
+            // A page loaded with ?change=… forgets it, so a live refetch doesn't open the form again.
+            if (location.search) history.replaceState(null, "", location.pathname);
+            document.querySelector("#people-menu > summary")?.focus();
+        });
+    }
+}
+
+// A menu (a "···" summary) closes on Escape or a click outside it.
+document.addEventListener("click", event => {
+    for (const menu of document.querySelectorAll("details.menu[open]"))
+        if (!menu.contains(event.target)) menu.open = false;
+});
+document.addEventListener("keydown", event => {
+    if (event.key !== "Escape") return;
+    for (const menu of document.querySelectorAll("details.menu[open]")) {
+        menu.open = false;
+        menu.querySelector("summary")?.focus();
+    }
+});
+
 // Everything inside the page body that a live update can bring in.
 function pageParts(root = document) {
     countdowns(root);
@@ -956,6 +999,7 @@ function pageParts(root = document) {
     counters(root);
     saveOnChange(root);
     foldLinks(root);
+    peopleChanges(root);
     whatsNewTimes();
 }
 

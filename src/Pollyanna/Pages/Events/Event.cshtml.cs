@@ -63,7 +63,9 @@ public sealed class EventModel(PollyannaDb db, EventManager events, WhatsNewList
     {
         if (!await LoadMembershipAsync(id) || !Membership.CanView)
             return NotFound();
-        if (!Membership.IsParticipant)
+        // An organizer who doesn't take part, or any organizer while it's a draft, has only the
+        // organizing page (spec §7 Page head).
+        if (!Membership.IsParticipant || Event.Status == EventStatus.Draft)
             return Redirect($"/events/{id}/manage");
         // Seeing the page clears what pointed here, in this same request; a live refetch isn't seeing it (spec §16).
         if (!Request.IsLiveRefetch())

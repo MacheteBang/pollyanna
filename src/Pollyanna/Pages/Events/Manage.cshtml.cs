@@ -131,10 +131,17 @@ public sealed class ManageModel(PollyannaDb db, EventManager events, WhatsNewLis
 
     async Task<bool> LoadAsOrganizerAsync(Guid id) => await LoadMembershipAsync(id) && Membership.IsOrganizer;
 
-    public async Task<IActionResult> OnGetAsync(Guid id)
+    /// <summary>
+    /// The people change whose form shows open under the list once drawn ("late" or "dropout"):
+    /// what the heading's menu links to without the script (spec §7).
+    /// </summary>
+    public string? OpenChange { get; private set; }
+
+    public async Task<IActionResult> OnGetAsync(Guid id, string? change)
     {
         if (!await LoadAsOrganizerAsync(id))
             return NotFound();
+        OpenChange = Membership.IsLive && change is ("late" or "dropout") ? change : null;
         // Seeing the page clears what pointed here, in this same request; a live refetch isn't seeing it (spec §16).
         if (!Request.IsLiveRefetch())
             await whatsNew.SeenAsync(Me, id, $"/events/{id}/manage");

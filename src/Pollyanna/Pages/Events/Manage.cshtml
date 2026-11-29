@@ -25,17 +25,17 @@
 }
 
 <div class="column page-head" id="event-head" data-live>
-    @* The event's name first; the switch right under it, or a "Home" back link above it for an
-       organizer who doesn't take part (spec §7 Page head). *@
-    @if (!m.IsParticipant)
+    @* A back link above the title (spec §7 Page head): the event's name, to the organizer's own
+       page, once the event is open and they take part; "Home" otherwise. *@
+    @if (m.IsParticipant && Model.Event.Status != EventStatus.Draft)
+    {
+        <a class="page-head-back" href="/events/@Model.Event.Id">@Model.Event.Name</a>
+    }
+    else
     {
         <a class="page-head-back" href="/">Home</a>
     }
     <h1 class="page-title">@Model.Event.Name</h1>
-    @if (m.IsParticipant)
-    {
-        <partial name="_EventSwitch" model="new Pollyanna.Pages.Shared.EventSwitchView(Model.Event.Id, Organizing: true)" />
-    }
     <p class="page-head-line"><partial name="_When" model="Model.Event.ExchangeDate" />@(string.IsNullOrWhiteSpace(Model.Event.BudgetText) ? "" : " · " + Model.Event.BudgetText)</p>
     <ol class="steps" aria-label="Where this event stands">
         @for (var i = 0; i < Steps.Length; i++)
@@ -150,7 +150,26 @@
         @* The people (spec §7): a row says in small words what is missing, or "done shopping"; a row
            with nothing to say stays quiet. What organizers may see is §5.5: never who drew whom. *@
         <section id="people" data-live aria-labelledby="people-heading">
-            <h2 id="people-heading" class="group-title">Taking part (@Model.Participants.Count)</h2>
+            @if (drawn)
+            {
+                @* Once drawn, the people changes are in a small menu on the heading (spec §7, §12
+                   Controls). Each item opens its form under the list; without the script it is a
+                   link that loads the page with that form open. *@
+                <div class="group-head">
+                    <h2 id="people-heading" class="group-title">Taking part (@Model.Participants.Count)</h2>
+                    <details class="menu" id="people-menu">
+                        <summary class="menu-button" aria-label="Change who's taking part"><span aria-hidden="true">···</span></summary>
+                        <ul class="menu-list" role="list">
+                            <li><a href="/events/@Model.Event.Id/manage?change=late#late" data-opens-change>Someone is joining late</a></li>
+                            <li><a href="/events/@Model.Event.Id/manage?change=dropout#dropout" data-opens-change>Someone is dropping out</a></li>
+                        </ul>
+                    </details>
+                </div>
+            }
+            else
+            {
+                <h2 id="people-heading" class="group-title">Taking part (@Model.Participants.Count)</h2>
+            }
             @if (Model.Participants.Count == 0)
             {
                 <p class="soft">Nobody's taking part yet.</p>
@@ -223,7 +242,53 @@
     }
     else if (drawn)
     {
-        <p class="small soft">Invitations by email wait until names are drawn again.</p>
+        @* The people changes the heading's menu opens (spec §7), under the list: hidden until
+           picked, or open when the page was loaded with ?change=late or ?change=dropout. *@
+        <div class="live-slot" id="people-change" data-live>
+            <section class="change-panel change" id="late" aria-labelledby="late-heading" hidden="@(Model.OpenChange != "late")">
+                <h3 id="late-heading" class="group-title">Someone is joining late</h3>
+                <form method="post" asp-page-handler="AddPerson" class="stack add-people" data-add-people>
+                    <partial name="_PickOne" model="lateJoiner" />
+                    <p class="small">They need to have signed in. Invitations by email wait until names are drawn again.</p>
+                    @if (Model.Households.Count > 0)
+                    {
+                        <div class="field">
+                            <label for="late-household">Household</label>
+                            <select id="late-household" name="householdId">
+                                <option value="">None</option>
+                                @foreach (var h in Model.Households)
+                                {
+                                    <option value="@h.Id">@h.Name</option>
+                                }
+                            </select>
+                        </div>
+                    }
+                    <p class="small">Patch: one person who may give to them gives to them instead, and they take over who that person was giving to. Only that one person's recipient changes. Nobody else changes.</p>
+                    <button type="submit" name="change" value="Patch" class="button button-start">Add them and patch</button>
+                    <button type="submit" name="change" value="Redraw" class="button button-start">Add them and draw names again</button>
+                </form>
+                <a class="way-out" href="/events/@Model.Event.Id/manage#people" data-closes-change>Never mind</a>
+            </section>
+            <section class="change-panel change" id="dropout" aria-labelledby="dropout-heading" hidden="@(Model.OpenChange != "dropout")">
+                <h3 id="dropout-heading" class="group-title">Someone is dropping out</h3>
+                <form method="post" asp-page-handler="RemovePerson" class="stack">
+                    <div class="field">
+                        <label for="dropout-person">Who's dropping out</label>
+                        <select id="dropout-person" name="personId" required>
+                            <option value="">Pick a person…</option>
+                            @foreach (var p in Model.Participants)
+                            {
+                                <option value="@p.Id">@p.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <p class="small">Patch: whoever gives to them takes over who they were giving to, if the draw rules allow it. Only that one person's recipient changes, and nobody, you included, is told whose.</p>
+                    <button type="submit" name="change" value="Patch" class="button button-start">Take them out and patch</button>
+                    <button type="submit" name="change" value="Redraw" class="button button-start">Take them out and draw names again</button>
+                </form>
+                <a class="way-out" href="/events/@Model.Event.Id/manage#people" data-closes-change>Never mind</a>
+            </section>
+        </div>
     }
 
     @* "Who can't draw whom" and "Details and organizers" (spec §7): closed rows with a summary on
@@ -460,85 +525,34 @@
         </details>
     </div>
 
-    @* "Bigger changes" (spec §7): always open, at the very bottom. Each change is an outlined
-       button that opens its confirmation in place, with one small line on what it does. Before the
-       draw the group holds cancel alone; once revealed, cancel and a line saying nothing else can
-       change. Only cancel is red. *@
+    @* "Bigger changes" (spec §7, §12 Controls): the changes to the whole event, in a red-bordered
+       box at the bottom at every stage but archived. Each row is its name and one short line, with
+       a small button on the right that opens the full confirmation in place under the row. Before
+       the draw and once revealed it holds cancel alone. Only cancel's button is red. *@
     @if (m.Allows(EventLifecycle.Cancel))
     {
         <section id="changes" data-live aria-labelledby="changes-heading">
             <h2 id="changes-heading" class="group-title">Bigger changes</h2>
-            <div class="changes">
+            <div class="danger">
+                @* While someone waits to leave, drawing again is the next step itself. *@
+                @if (drawn && Model.Leaving.Count == 0)
+                {
+                    <details class="danger-row change" id="redraw">
+                        <summary>
+                            <span class="danger-text"><span class="danger-name">Draw names again</span><span class="small soft">Everyone gets someone new.</span></span>
+                            <span class="danger-button">Draw again</span>
+                        </summary>
+                        <form method="post" asp-page-handler="Redraw" class="danger-confirm">
+                            <p>Every assignment is deleted and the event goes back to open, so people and rules can change before you draw again. Everyone is told names were drawn again.</p>
+                            <button type="submit" class="button button-start">Draw names again</button>
+                        </form>
+                    </details>
+                }
                 @if (drawn)
                 {
-                    <div class="change" id="dropout">
-                        <details>
-                            <summary class="button">Someone is dropping out</summary>
-                            <form method="post" asp-page-handler="RemovePerson" class="change-confirm">
-                                <div class="field">
-                                    <label for="dropout-person">Who's dropping out</label>
-                                    <select id="dropout-person" name="personId" required>
-                                        <option value="">Pick a person…</option>
-                                        @foreach (var p in Model.Participants)
-                                        {
-                                            <option value="@p.Id">@p.Name</option>
-                                        }
-                                    </select>
-                                </div>
-                                <p class="small">Patch: whoever gives to them takes over who they were giving to, if the draw rules allow it. Only that one person's recipient changes, and nobody, you included, is told whose.</p>
-                                <button type="submit" name="change" value="Patch" class="button button-start">Take them out and patch</button>
-                                <button type="submit" name="change" value="Redraw" class="button button-start">Take them out and draw names again</button>
-                            </form>
-                        </details>
-                        <p class="change-line small soft">Only that one person's recipient changes, and nobody, you included, is told whose.</p>
-                    </div>
-                    <div class="change" id="late">
-                        <details>
-                            <summary class="button">Someone is joining late</summary>
-                            <form method="post" asp-page-handler="AddPerson" class="change-confirm add-people" data-add-people>
-                                <partial name="_PickOne" model="lateJoiner" />
-                                <p class="small">They need to have signed in. Invitations by email wait until names are drawn again.</p>
-                                @if (Model.Households.Count > 0)
-                                {
-                                    <div class="field">
-                                        <label for="late-household">Household</label>
-                                        <select id="late-household" name="householdId">
-                                            <option value="">None</option>
-                                            @foreach (var h in Model.Households)
-                                            {
-                                                <option value="@h.Id">@h.Name</option>
-                                            }
-                                        </select>
-                                    </div>
-                                }
-                                <p class="small">Patch: one person who may give to them gives to them instead, and they take over who that person was giving to. Only that one person's recipient changes.</p>
-                                <button type="submit" name="change" value="Patch" class="button button-start">Add them and patch</button>
-                                <button type="submit" name="change" value="Redraw" class="button button-start">Add them and draw names again</button>
-                            </form>
-                        </details>
-                        <p class="change-line small soft">One person gives to someone new to make room. Nobody else changes.</p>
-                    </div>
-                    @* While someone waits to leave, drawing again is the next step itself. *@
-                    @if (Model.Leaving.Count == 0)
-                    {
-                        <div class="change" id="redraw">
-                            <details>
-                                <summary class="button">Draw names again</summary>
-                                <form method="post" asp-page-handler="Redraw" class="change-confirm">
-                                    <p>Every assignment is deleted and the event goes back to open, so people and rules can change before you draw again. Everyone is told names were drawn again.</p>
-                                    <button type="submit" class="button button-start">Draw names again</button>
-                                </form>
-                            </details>
-                            <p class="change-line small soft">Every assignment is deleted and the event goes back to open. Everyone is told names were drawn again.</p>
-                        </div>
-                    }
                     <partial name="_Archive" model="Model.Participants" />
                 }
                 <partial name="_Cancel" model="Model" />
-                @if (Model.Event.Status == EventStatus.Revealed)
-                {
-                    <p class="small soft">Nothing to change now that everyone's been revealed.</p>
-                }
             </div>
         </section>
     }

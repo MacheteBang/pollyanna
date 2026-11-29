@@ -102,28 +102,30 @@ public sealed class OrganizingPageTests : IAsyncLifetime
         Assert.Contains("step-now", Assert.Single(steps, s => s.GetAttribute("aria-current") == "step").ClassList);
     }
 
-    [Fact]
-    public async Task An_organizer_who_takes_part_gets_the_switch_and_one_who_doesnt_gets_a_home_link()
+    [Theory]
+    [InlineData(EventStatus.Open, true)]
+    [InlineData(EventStatus.Drawn, true)]
+    [InlineData(EventStatus.Draft, false)]
+    public async Task The_back_link_goes_to_the_organizers_own_page_once_open_and_home_otherwise(EventStatus status, bool ownPage)
     {
         var (ann, bob, _) = await ThreeOthersAsync();
-        var mine = await app.EventAsync("Mine too", EventStatus.Open, [me], [me, ann, bob]);
-        var theirs = await app.EventAsync("Just organizing", EventStatus.Open, [me], [ann, bob]);
+        var mine = await app.EventAsync("Mine too", status, [me], [me, ann, bob]);
+        var theirs = await app.EventAsync("Just organizing", status, [me], [ann, bob]);
+        if (status == EventStatus.Drawn)
+        {
+            await app.SealAsync(mine, Loop(me, ann, bob));
+            await app.SealAsync(theirs, Loop(ann, bob));
+        }
 
         var page = await browser.GetPageAsync(Manage(mine));
-        var sw = page.QuerySelector(".page-head nav.switch")!;
-        Assert.Equal(["My page", "Organizing"], sw.Children.Select(c => Squash(c.TextContent)));
-        Assert.Equal($"/events/{mine}", sw.QuerySelector("a")!.GetAttribute("href"));
-        Assert.Equal("page", sw.Children[1].GetAttribute("aria-current"));
-        Assert.Null(page.QuerySelector(".page-head-back"));
-        // The event's name comes first; the switch sits right under it.
-        Assert.Equal(["h1", "nav"], page.QuerySelector(".page-head")!.Children.Take(2).Select(c => c.LocalName));
+        var back = page.QuerySelector(".page-head .page-head-back")!;
+        Assert.Equal(ownPage ? ("Mine too", $"/events/{mine}") : ("Home", "/"), (Squash(back.TextContent), back.GetAttribute("href")!));
+        Assert.Equal(["a", "h1"], page.QuerySelector(".page-head")!.Children.Take(2).Select(c => c.LocalName));
+        Assert.Null(page.QuerySelector("nav.switch, .icon-button"));
 
         page = await browser.GetPageAsync(Manage(theirs));
-        Assert.Null(page.QuerySelector("nav.switch"));
-        var back = page.QuerySelector(".page-head .page-head-back")!;
-        Assert.Equal("Home", Squash(back.TextContent));
-        Assert.Equal("/", back.GetAttribute("href"));
-        Assert.Equal(["a", "h1"], page.QuerySelector(".page-head")!.Children.Take(2).Select(c => c.LocalName));
+        back = page.QuerySelector(".page-head .page-head-back")!;
+        Assert.Equal(("Home", "/"), (Squash(back.TextContent), back.GetAttribute("href")!));
     }
 
     // ---------- The next step ----------
@@ -217,8 +219,8 @@ public sealed class OrganizingPageTests : IAsyncLifetime
 
         var page = await browser.GetPageAsync(Manage(ev));
 
-        // Outside "Bigger changes", whose items are real buttons, nothing that only opens in place
-        // looks like a button.
+        // Outside the "Bigger changes" box, whose rows each carry a small button (spec §12
+        // Controls), nothing that only opens in place looks like a button.
         var summaries = page.QuerySelectorAll("main summary").Where(s => s.Closest("#changes") is null).ToList();
         Assert.All(summaries, s => Assert.DoesNotContain("button", s.ClassList));
         foreach (var opener in new[] { "Add people", "Add a household", "Add a rule", "Edit details", "Add an organizer" })
@@ -420,7 +422,7 @@ public sealed class OrganizingPageTests : IAsyncLifetime
 
         var page = await browser.GetPageAsync(Manage(ev));
 
-        Assert.Contains("Invitations by email wait until names are drawn again.", page.Body!.TextContent);
+        Assert.Contains("Invitations by email wait until names are drawn again.", page.QuerySelector("#late")!.TextContent);
         Assert.Null(page.QuerySelector("#add-people"));
     }
 

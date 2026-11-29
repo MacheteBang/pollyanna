@@ -1,18 +1,19 @@
-@* "Archive this event" under "Bigger changes" on the organizing page, for a drawn event (spec §4, §6, §7).
-   Once revealed, archiving is the next step on the cloth instead. *@
+@* "Archive this event" in the "Bigger changes" box on the organizing page, for a drawn event (spec §4,
+   §6, §7): a row whose button opens its confirmation. Once revealed, archiving is the next step on the
+   cloth instead. *@
 @model IReadOnlyList<Pollyanna.Pages.Events.ManageModel.ParticipantRow>
-<div class="change" id="archive">
-    <details>
-        <summary class="button">Archive this event</summary>
-        <form method="post" asp-page-handler="Archive" class="change-confirm">
-            <p>The event becomes read-only and moves to everyone's past events. This can't be undone. Pairings that haven't been revealed stay hidden for good.</p>
-            <partial name="_LeaveRequests" model="Model" />
-            <label class="check">
-                <input type="checkbox" name="keepMessages" value="true">
-                <span>Keep the question threads. Each stays readable by its own two people only. Otherwise they're deleted.</span>
-            </label>
-            <button type="submit" class="button button-start">Archive this event</button>
-        </form>
-    </details>
-    <p class="change-line small soft">Pairings that haven't been revealed stay hidden for good.</p>
-</div>
+<details class="danger-row change" id="archive">
+    <summary>
+        <span class="danger-text"><span class="danger-name">Archive this event</span><span class="small soft">Pairings that haven't been revealed stay hidden.</span></span>
+        <span class="danger-button">Archive</span>
+    </summary>
+    <form method="post" asp-page-handler="Archive" class="danger-confirm">
+        <p>The event becomes read-only and moves to everyone's past events. This can't be undone. Pairings that haven't been revealed stay hidden for good.</p>
+        <partial name="_LeaveRequests" model="Model" />
+        <label class="check">
+            <input type="checkbox" name="keepMessages" value="true">
+            <span>Keep the question threads. Each stays readable by its own two people only. Otherwise they're deleted.</span>
+        </label>
+        <button type="submit" class="button button-start">Archive this event</button>
+    </form>
+</details>
